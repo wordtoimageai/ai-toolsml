@@ -1,8 +1,9 @@
 import { useRef, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Loader2, Sparkles, AlertCircle, Square } from "lucide-react";
+import { ArrowRight, Loader2, Sparkles, AlertCircle, Square, LogIn } from "lucide-react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +15,7 @@ import { toolFinderInput, validateCatalogResult, type ToolFinderResult } from ".
 const examples = ["Write blog posts on a free plan", "Remove backgrounds from product photos", "Help me code and debug a website"];
 
 const AIToolFinder = () => {
+  const { user, loading: authLoading } = useAuth();
   const [open, setOpen] = useState(false);
   const [need, setNeed] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,6 +41,10 @@ const AIToolFinder = () => {
     event.preventDefault();
     if (controller.current) return;
     setError("");
+    if (!user) {
+      setError("Please sign in to use the AI tool finder.");
+      return;
+    }
     const parsed = toolFinderInput.safeParse({ need });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Please describe your task.");
@@ -84,6 +90,26 @@ const AIToolFinder = () => {
             <DialogTitle className="text-2xl sm:text-3xl">Find your next tool</DialogTitle>
             <DialogDescription>What are you working on?</DialogDescription>
           </DialogHeader>
+          {authLoading ? (
+            <p className="text-sm text-muted-foreground py-4">Checking your account…</p>
+          ) : !user ? (
+            <div className="space-y-4 py-2">
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Sign in with your ToolsML account to get AI-powered tool recommendations from our catalog.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button asChild className="min-h-[44px] gap-2 sm:flex-1">
+                  <Link to="/auth" onClick={() => setOpen(false)}>
+                    <LogIn className="h-4 w-4" /> Sign in to continue
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="min-h-[44px]">
+                  <Link to="/browse" onClick={() => setOpen(false)}>Browse all tools</Link>
+                </Button>
+              </div>
+            </div>
+          ) : (
+          <>
           <form onSubmit={recommend} className="space-y-3" noValidate>
             <Label htmlFor="tool-finder-need">Describe your task</Label>
             <Textarea id="tool-finder-need" value={need} onChange={event => setNeed(event.target.value)}
@@ -130,6 +156,8 @@ const AIToolFinder = () => {
               {!result.recommendations.length && <Button asChild variant="outline" className="min-h-[44px]"><Link to="/browse">Browse all tools</Link></Button>}
             </section>}
           </div>
+          </>
+          )}
         </DialogContent>
       </Dialog>
     </>
