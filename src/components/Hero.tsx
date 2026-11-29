@@ -1,6 +1,7 @@
 import { Search, Sparkles, ArrowRight, Star, TrendingUp, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import AIToolFinder from "@/components/AIToolFinder";
 
 const Hero = () => {
   const navigate = useNavigate();
@@ -91,6 +92,8 @@ const Hero = () => {
               </div>
             </form>
             
+            <AIToolFinder />
+
             {/* Suggested Searches */}
             <div className="flex flex-wrap justify-center gap-2 mt-5">
               <span className="text-primary-foreground/80 text-sm">Popular:</span>
