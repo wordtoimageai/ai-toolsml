@@ -13,7 +13,7 @@ const sitemapPlugin = () => ({
   async closeBundle() {
     console.log('🗺️  Generating sitemaps...');
     try {
-      await execAsync('node scripts/generate-sitemap.js');
+      await execAsync('bun scripts/generate-sitemap.js || npx --yes tsx scripts/generate-sitemap.js');
       console.log('✅ Sitemaps generated successfully');
     } catch (error) {
       console.error('❌ Failed to generate sitemaps:', error);
