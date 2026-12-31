@@ -22,6 +22,13 @@
       "when": 1795831077767,
       "tag": "0002_harden_submissions_and_verified_unsubscribe",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798737654172,
+      "tag": "0003_harden_unsubscribe_newsletter",
+      "breakpoints": true
     }
   ]
 }

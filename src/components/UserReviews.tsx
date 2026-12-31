@@ -133,7 +133,7 @@ const UserReviews = ({ toolId }: UserReviewsProps) => {
               </DialogHeader>
               <ReviewForm
                 onSubmitReview={(review) => {
-                  saveReview(review);
+                  saveReview({ ...review, toolId });
                   setShowReviewForm(false);
                 }}
                 isSubmitting={isSubmitting}
