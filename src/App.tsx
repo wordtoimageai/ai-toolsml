@@ -47,6 +47,7 @@ const BrowseTools = lazy(() => import("./pages/BrowseTools"));
 const OtherAITools = lazy(() => import("./pages/OtherAITools"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const AdminSitemapStatus = lazy(() => import("./pages/AdminSitemapStatus"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 
 const queryClient = new QueryClient();
 
@@ -134,6 +135,7 @@ const App = () => (
                   <Route path="/site-map" element={<SiteMap />} />
                   <Route path="/unsubscribe" element={<Unsubscribe />} />
                   <Route path="/other-ai-tools" element={<OtherAITools />} />
+                  <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>

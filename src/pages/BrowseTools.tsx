@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AdvancedSEO from "@/components/AdvancedSEO";
@@ -53,6 +55,20 @@ const pricingFilters = [
   { id: "subscription", label: "Subscription" },
 ];
 
+// Kept outside the component so the browser-agent tools register once.
+const EMPTY_INPUT_SCHEMA = { type: "object", properties: {}, additionalProperties: false } as const;
+const READ_ONLY = { readOnlyHint: true } as const;
+const FILTER_INPUT_SCHEMA = {
+  type: "object",
+  properties: {
+    search: { type: "string", description: "Search text; an empty string clears the search." },
+    category: { type: "string", enum: categories.map((c) => c.id), description: "Category to show; all removes the category filter." },
+    pricing: { type: "string", enum: pricingFilters.map((p) => p.id), description: "Pricing model to show; all removes the pricing filter." },
+    sort: { type: "string", enum: sortOptions.map((s) => s.value), description: "Sort order of the list." },
+  },
+  additionalProperties: false,
+} as const;
+
 const BrowseTools = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -60,6 +76,7 @@ const BrowseTools = () => {
   const { trackEvent } = usePrivacyAnalytics();
   const [localSearch, setLocalSearch] = useState(search);
   const [pricingFilter, setPricingFilter] = useState("all");
+  const [, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 300);
@@ -129,6 +146,67 @@ const BrowseTools = () => {
     trackEvent({ event_type: 'tool_visit', event_data: { toolId: tool.id, toolName: tool.title } });
     window.open(tool.website, '_blank', 'noopener,noreferrer');
   };
+
+  // One action for the browser-agent tool: checks every value first, then
+  // applies search, category and sort together so no partial change is left.
+  const applyFilters = (input: { search?: unknown; category?: unknown; pricing?: unknown; sort?: unknown }) => {
+    if (input.search !== undefined && typeof input.search !== "string") throw new Error("search must be text.");
+    if (input.category !== undefined && !categories.some((c) => c.id === input.category)) {
+      throw new Error(`Unknown category; expected one of ${categories.map((c) => c.id).join(", ")}.`);
+    }
+    if (input.pricing !== undefined && !pricingFilters.some((p) => p.id === input.pricing)) {
+      throw new Error(`Unknown pricing; expected one of ${pricingFilters.map((p) => p.id).join(", ")}.`);
+    }
+    if (input.sort !== undefined && !sortOptions.some((s) => s.value === input.sort)) {
+      throw new Error(`Unknown sort; expected one of ${sortOptions.map((s) => s.value).join(", ")}.`);
+    }
+    const nextSearch = input.search as string | undefined;
+    const nextCategory = input.category as string | undefined;
+    const nextSort = input.sort as string | undefined;
+    if (nextSearch !== undefined || nextCategory !== undefined || nextSort !== undefined) {
+      setSearchParams((previous) => {
+        const params = new URLSearchParams(previous);
+        if (nextSearch !== undefined) {
+          if (nextSearch) params.set("q", nextSearch);
+          else params.delete("q");
+        }
+        if (nextCategory !== undefined) {
+          if (nextCategory !== "all") params.set("category", nextCategory);
+          else params.delete("category");
+        }
+        if (nextSort !== undefined) params.set("sort", nextSort);
+        params.delete("page");
+        return params;
+      });
+    }
+    if (nextSearch !== undefined) setLocalSearch(nextSearch);
+    if (input.pricing !== undefined) setPricingFilter(input.pricing as string);
+  };
+
+  useWebMCP({
+    name: "list_shown_tools",
+    description: "List the AI tools currently shown on the Browse page, respecting the active search, filters, sort and page.",
+    inputSchema: EMPTY_INPUT_SCHEMA,
+    annotations: READ_ONLY,
+    execute: () =>
+      runWebMCPTool("list_shown_tools", () => {
+        if (isLoading) return "The tool list is still loading; try again in a moment.";
+        if (paginatedTools.length === 0) return "No tools match the current filters.";
+        const lines = paginatedTools.map((tool) => `${tool.id}: ${tool.title} (${tool.category}, ${tool.pricing})`);
+        return `${filteredTools.length} tools match; page ${page} of ${totalPages}.\n${lines.join("\n")}`;
+      }),
+  });
+
+  useWebMCP({
+    name: "filter_tools",
+    description: "Change which AI tools the Browse page shows by search text, category, pricing and sort order. Omitted values stay as they are.",
+    inputSchema: FILTER_INPUT_SCHEMA,
+    execute: (input: { search?: string; category?: string; pricing?: string; sort?: string }) =>
+      runWebMCPTool("filter_tools", () => {
+        applyFilters(input);
+        return "Filters updated. Use list_shown_tools to read the result.";
+      }),
+  });
 
   const activeFiltersCount = [search, category, pricingFilter !== "all"].filter(Boolean).length;
 

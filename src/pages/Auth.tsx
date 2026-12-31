@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ import SEO from '@/components/SEO';
 import { z } from 'zod';
 import { trackQualifyLead } from '@/lib/ga-events';
 import { lovable } from '@/integrations/lovable';
+import { oauthReturnPath, rememberReturnPath, readReturnPath, clearReturnPath } from '@/lib/oauth-return-path';
 import { LovableMark } from '@lovable.dev/cloud-auth-js/react';
 
 // Validation schemas
@@ -48,13 +49,21 @@ export default function Auth() {
   const [fullName, setFullName] = useState('');
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // Where to go after sign-in: a validated in-app path from ?next=, or the one
+  // remembered before a social sign-in left the site.
+  const [next] = useState(() => {
+    const fromQuery = oauthReturnPath(searchParams.get('next'));
+    return fromQuery !== '/' ? fromQuery : readReturnPath();
+  });
   const { toast } = useToast();
 
   const handleLovableSignIn = async () => {
     setIsLoading(true);
     try {
+      rememberReturnPath(next);
       const result = await lovable.auth.signInWithOAuth('lovable', {
-        redirect_uri: window.location.origin,
+        redirect_uri: next === '/' ? window.location.origin : `${window.location.origin}/auth`,
       });
       if (result.error) {
         toast({
@@ -79,8 +88,9 @@ export default function Auth() {
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     try {
+      rememberReturnPath(next);
       const result = await lovable.auth.signInWithOAuth('google', {
-        redirect_uri: window.location.origin,
+        redirect_uri: next === '/' ? window.location.origin : `${window.location.origin}/auth`,
       });
       if (result.error) {
         toast({
@@ -107,7 +117,8 @@ export default function Auth() {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        navigate('/');
+        clearReturnPath();
+        navigate(next, { replace: true });
       }
     };
     checkAuth();
@@ -115,12 +126,13 @@ export default function Auth() {
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session) {
-        navigate('/');
+        clearReturnPath();
+        navigate(next, { replace: true });
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, next]);
 
   const clearValidationErrors = () => {
     setValidationErrors({});
@@ -154,7 +166,7 @@ export default function Auth() {
         email: validationResult.data.email,
         password: validationResult.data.password,
         options: {
-          emailRedirectTo: `${window.location.origin}/`,
+          emailRedirectTo: new URL(next, window.location.origin).href,
           data: {
             full_name: validationResult.data.fullName,
           }

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "sdk_version": "3.8.0",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://kpynatdltoakbpwbjxqm.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "ai-toolsml",
+      "version": "0.1.0",
+      "title": "ai-toolsml"
+    },
+    "tools": [
+      {
+        "name": "search_tools",
+        "title": "Search AI tools",
+        "description": "Search the ToolsML catalog of AI tools by keyword, category and pricing. Returns short summaries with ids for get_tool.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "category": {
+              "type": "string",
+              "maxLength": 50
+            },
+            "pricing": {
+              "type": "string",
+              "enum": [
+                "Free",
+                "Freemium",
+                "Paid",
+                "Subscription"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_tool",
+        "title": "Get AI tool details",
+        "description": "Get the full ToolsML listing for one AI tool: features, pros, cons, pricing notes, rating and official website.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_categories",
+        "title": "List tool categories",
+        "description": "List the ToolsML catalog categories with how many AI tools each one holds.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_my_profile",
+        "title": "Get my ToolsML profile",
+        "description": "Get the signed-in user's ToolsML account: name, email, plan and roles.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_tool_submissions",
+        "title": "List my tool submissions",
+        "description": "List the tools the signed-in vendor has submitted to ToolsML with their review status. Returns nothing for accounts without vendor access.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
