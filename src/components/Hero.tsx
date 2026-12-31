@@ -29,7 +29,7 @@ const Hero = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/?search=${encodeURIComponent(searchQuery.trim())}`);
+      navigate(`/browse?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
@@ -102,7 +102,7 @@ const Hero = () => {
                   key={index}
                   onClick={() => {
                     setSearchQuery(search);
-                    navigate(`/?search=${encodeURIComponent(search)}`);
+                    navigate(`/browse?q=${encodeURIComponent(search)}`);
                   }}
                   className="text-primary-foreground/80 hover:text-primary-foreground text-sm px-3 py-1 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-all duration-200"
                 >

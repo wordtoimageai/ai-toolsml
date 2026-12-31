@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,8 +12,6 @@ import SEO from '@/components/SEO';
 import { z } from 'zod';
 import { trackQualifyLead } from '@/lib/ga-events';
 import { lovable } from '@/integrations/lovable';
-import { oauthReturnPath, rememberReturnPath, readReturnPath, clearReturnPath } from '@/lib/oauth-return-path';
-import { LovableMark } from '@lovable.dev/cloud-auth-js/react';
 
 // Validation schemas
 const signInSchema = z.object({
@@ -49,48 +47,13 @@ export default function Auth() {
   const [fullName, setFullName] = useState('');
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  // Where to go after sign-in: a validated in-app path from ?next=, or the one
-  // remembered before a social sign-in left the site.
-  const [next] = useState(() => {
-    const fromQuery = oauthReturnPath(searchParams.get('next'));
-    return fromQuery !== '/' ? fromQuery : readReturnPath();
-  });
   const { toast } = useToast();
-
-  const handleLovableSignIn = async () => {
-    setIsLoading(true);
-    try {
-      rememberReturnPath(next);
-      const result = await lovable.auth.signInWithOAuth('lovable', {
-        redirect_uri: next === '/' ? window.location.origin : `${window.location.origin}/auth`,
-      });
-      if (result.error) {
-        toast({
-          title: 'Lovable sign-in failed',
-          description: result.error.message ?? 'Please try again.',
-          variant: 'destructive',
-        });
-        return;
-      }
-      if (result.redirected) return;
-    } catch {
-      toast({
-        title: 'Lovable sign-in failed',
-        description: 'An unexpected error occurred. Please try again.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     try {
-      rememberReturnPath(next);
       const result = await lovable.auth.signInWithOAuth('google', {
-        redirect_uri: next === '/' ? window.location.origin : `${window.location.origin}/auth`,
+        redirect_uri: window.location.origin,
       });
       if (result.error) {
         toast({
@@ -117,8 +80,7 @@ export default function Auth() {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        clearReturnPath();
-        navigate(next, { replace: true });
+        navigate('/');
       }
     };
     checkAuth();
@@ -126,13 +88,12 @@ export default function Auth() {
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session) {
-        clearReturnPath();
-        navigate(next, { replace: true });
+        navigate('/');
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate, next]);
+  }, [navigate]);
 
   const clearValidationErrors = () => {
     setValidationErrors({});
@@ -166,7 +127,7 @@ export default function Auth() {
         email: validationResult.data.email,
         password: validationResult.data.password,
         options: {
-          emailRedirectTo: new URL(next, window.location.origin).href,
+          emailRedirectTo: `${window.location.origin}/`,
           data: {
             full_name: validationResult.data.fullName,
           }
@@ -243,8 +204,11 @@ export default function Auth() {
   return (
     <>
       <SEO 
-        title="Sign In | AI Tools ML"
-        description="Sign in to access premium AI tool insights, analytics, and exclusive content."
+        title="Sign In | ToolsML"
+        description="Sign in to access your ToolsML account, vendor dashboard, and saved preferences."
+        url="/auth"
+        noindex
+        nofollow
       />
       
       <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
@@ -273,17 +237,6 @@ export default function Auth() {
                   <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.4-1.6 4-5.5 4-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.6 14.6 2.6 12 2.6 6.8 2.6 2.6 6.8 2.6 12s4.2 9.4 9.4 9.4c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z" />
                 </svg>
                 Continue with Google
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={handleLovableSignIn}
-                disabled={isLoading}
-              >
-                <LovableMark className="mr-2 h-4 w-4" />
-                Continue with Lovable
               </Button>
 
               <div className="relative">

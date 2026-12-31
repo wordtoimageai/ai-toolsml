@@ -87,6 +87,8 @@ const Unsubscribe = () => {
         description="Unsubscribe from ToolsML newsletter. Manage your email preferences and stop receiving our weekly AI tools updates."
         keywords="unsubscribe, newsletter, email preferences, ToolsML"
         url="/unsubscribe"
+        noindex
+        nofollow
       />
       
       <div className="min-h-screen bg-background">

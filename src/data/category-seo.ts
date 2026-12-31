@@ -79,13 +79,29 @@ export const categorySEOData: Record<string, CategorySEO> = {
     title: "AI Automation Tools - Workflow & Business Process Automation | ToolsML",
     description: "Powerful AI automation tools for workflows, business processes, and task automation. Streamline operations and boost efficiency.",
     keywords: "ai automation, workflow automation, business process automation, rpa ai, task automation, process optimization"
+  },
+  sales: {
+    title: "AI Sales & Outreach Tools - CRM & Revenue Intelligence | ToolsML",
+    description: "Discover AI sales tools for personalized outreach, CRM automation, and revenue intelligence. Compare features, pricing, and user reviews.",
+    keywords: "ai sales tools, sales automation ai, ai outreach, revenue intelligence, crm ai"
+  },
+  social: {
+    title: "AI Social Media Tools - Content, Scheduling & Analytics | ToolsML",
+    description: "Explore AI social media management tools for scheduling, sentiment analysis, and content creation. Compare top solutions and pricing.",
+    keywords: "ai social media tools, social media automation, ai scheduling, social analytics ai"
+  },
+  seo: {
+    title: "AI SEO Tools - Content Optimization & Keyword Strategy | ToolsML",
+    description: "Find the best AI SEO tools for keyword research, content scoring, and search optimization. Compare features, pricing, and reviews.",
+    keywords: "ai seo tools, seo content optimization, ai keyword research, serp analysis ai"
   }
 };
 
 export const getCategorySEO = (category: string): CategorySEO => {
   const categoryKey = category.toLowerCase();
+  const currentYear = new Date().getFullYear();
   return categorySEOData[categoryKey] || {
-    title: `${category.charAt(0).toUpperCase() + category.slice(1)} AI Tools - Best ${category} Solutions 2025 | ToolsML`,
+    title: `${category.charAt(0).toUpperCase() + category.slice(1)} AI Tools - Best ${category} Solutions ${currentYear} | ToolsML`,
     description: `Discover the best AI tools for ${category}. Compare features, pricing, and reviews to find the perfect solution for your needs.`,
     keywords: `${category} ai tools, ${category} artificial intelligence, ${category} automation, best ${category} tools`
   };

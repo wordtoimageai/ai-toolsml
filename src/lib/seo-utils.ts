@@ -31,8 +31,8 @@ export const generateSEOTitle = (
   }
   
   if (category) {
-    // Category pages: "Best AI Writing Tools 2025 | ToolsML"
-    return `Best AI ${category.charAt(0).toUpperCase() + category.slice(1)} Tools 2025 | ${baseName}`;
+    // Category pages: "Best AI Writing Tools 2026 | ToolsML"
+    return `Best AI ${category.charAt(0).toUpperCase() + category.slice(1)} Tools ${new Date().getFullYear()} | ${baseName}`;
   }
   
   // Default homepage (kept under 60 characters)
@@ -76,7 +76,7 @@ export const generateMetaDescription = (
   if (category) {
     // Category-specific descriptions
     const categoryTitle = category.charAt(0).toUpperCase() + category.slice(1);
-    let categoryDesc = `Discover top AI ${category} tools in 2025. Compare features, pricing & user reviews.`;
+    let categoryDesc = `Discover top AI ${category} tools in ${new Date().getFullYear()}. Compare features, pricing & user reviews.`;
     
     // Pad to optimal length if needed
     if (categoryDesc.length < minLength) {
@@ -123,41 +123,7 @@ export const generateToolStructuredData = (tool: Tool, url: string) => {
         "@type": "Organization",
         "name": tool.company
       },
-      "priceValidUntil": new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
-      "hasMerchantReturnPolicy": {
-        "@type": "MerchantReturnPolicy",
-        "applicableCountry": "US",
-        "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
-        "merchantReturnDays": 0,
-        "returnMethod": "https://schema.org/ReturnByMail"
-      },
-      "shippingDetails": {
-        "@type": "OfferShippingDetails",
-        "shippingRate": {
-          "@type": "MonetaryAmount",
-          "value": "0",
-          "currency": "USD"
-        },
-        "shippingDestination": {
-          "@type": "DefinedRegion",
-          "addressCountry": "US"
-        },
-        "deliveryTime": {
-          "@type": "ShippingDeliveryTime",
-          "handlingTime": {
-            "@type": "QuantitativeValue",
-            "minValue": 0,
-            "maxValue": 0,
-            "unitCode": "DAY"
-          },
-          "transitTime": {
-            "@type": "QuantitativeValue",
-            "minValue": 0,
-            "maxValue": 0,
-            "unitCode": "DAY"
-          }
-        }
-      }
+      "priceValidUntil": new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0]
     },
     "aggregateRating": {
       "@type": "AggregateRating",
@@ -180,12 +146,7 @@ export const generateToolStructuredData = (tool: Tool, url: string) => {
     "processorRequirements": "Any modern device",
     "keywords": tool.tags.join(', '),
     "isAccessibleForFree": tool.pricing === 'Free' || tool.pricing === 'Freemium',
-    "screenshot": `https://toolsml.com/tool-screenshots/${tool.id}.jpg`,
-    "hasPart": tool.features.map((feature) => ({
-      "@type": "SoftwareSourceCode",
-      "name": feature,
-      "description": `${tool.title} ${feature.toLowerCase()}`
-    }))
+    "screenshot": "https://toolsml.com/og-image.jpg"
   };
 };
 
@@ -359,15 +320,25 @@ export const generateKeywords = (
 export const generateCanonicalUrl = (path: string): string => {
   const baseUrl = 'https://toolsml.com';
   
-  // Handle empty or root path - return base URL without trailing slash
-  if (!path || path === '/') {
-    return baseUrl;
+  if (!path || path === '/' || path === baseUrl || path === `${baseUrl}/`) {
+    return `${baseUrl}/`;
+  }
+
+  let cleanPath = path;
+  if (cleanPath.startsWith('http')) {
+    try {
+      cleanPath = new URL(cleanPath).pathname;
+    } catch {
+      cleanPath = '/';
+    }
+  }
+  if (!cleanPath || cleanPath === '/') {
+    return `${baseUrl}/`;
   }
   
-  // Ensure path starts with / and remove trailing slashes
-  let cleanPath = path.startsWith('/') ? path : `/${path}`;
-  cleanPath = cleanPath.replace(/\/+$/, ''); // Remove trailing slashes
-  cleanPath = cleanPath.replace(/\/+/g, '/'); // Remove duplicate slashes
+  cleanPath = cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
+  cleanPath = cleanPath.replace(/\/+$/, '');
+  cleanPath = cleanPath.replace(/\/+/g, '/');
   
   return `${baseUrl}${cleanPath}`;
 };

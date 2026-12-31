@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { tools as allTools } from "@/data/tools";
+import { slugifyTag } from "@/lib/utils";
 import { 
   Home, FileText, Folder, Tag, Wrench, Users, BookOpen, 
   HelpCircle, Shield, Mail, TrendingUp, Star, Clock, 
@@ -115,15 +116,14 @@ const SiteMap = () => {
         <section className="hero-gradient py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Breadcrumb items={[
-              { label: 'Home', href: '/' },
               { label: 'Sitemap' }
             ]} />
-            <h1 className="text-4xl md:text-5xl font-bold mt-6 mb-4">
+            <h1 className="text-4xl md:text-5xl font-bold text-primary-foreground mt-6 mb-4">
               Complete Site Map
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl">
-              Navigate our complete directory of {allTools.length}+ AI tools across {categories.length} categories 
-              and {tags.length}+ topics. Find exactly what you're looking for.
+            <p className="text-xl text-primary-foreground/85 max-w-3xl">
+              Navigate our complete directory of {allTools.length} AI tools across {categories.length} categories 
+              and {tags.length} topics. Find exactly what you're looking for.
             </p>
             <div className="flex gap-4 mt-6">
               <Badge variant="secondary" className="text-sm px-3 py-1">
@@ -175,13 +175,9 @@ const SiteMap = () => {
                     <div className="flex items-center gap-3 text-left">
                       <span className="text-2xl">{category.icon}</span>
                       <div>
-                        <Link 
-                          to={`/category/${category.id}`}
-                          className="font-semibold hover:text-primary transition-colors"
-                          onClick={(e) => e.stopPropagation()}
-                        >
+                        <span className="font-semibold">
                           {category.name}
-                        </Link>
+                        </span>
                         <p className="text-sm text-muted-foreground">
                           {category.count} tools
                         </p>
@@ -234,7 +230,7 @@ const SiteMap = () => {
               <CardContent className="p-6">
                 <div className="flex flex-wrap gap-2">
                   {tags.map((tag) => (
-                    <Link key={tag.name} to={`/tag/${encodeURIComponent(tag.name)}`}>
+                    <Link key={tag.name} to={`/tag/${slugifyTag(tag.name)}`}>
                       <Badge 
                         variant="outline" 
                         className="hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"

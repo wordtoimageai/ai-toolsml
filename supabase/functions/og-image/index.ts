@@ -90,6 +90,15 @@ const categoryData: Record<string, { title: string; description: string; icon: s
   'seo': { title: 'SEO', description: 'AI SEO & content optimization', icon: '🔍', color: '#22c55e' }
 };
 
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 function generateSVG(type: 'tool' | 'category' | 'home', id?: string): string {
   const width = 1200;
   const height = 630;
@@ -110,12 +119,12 @@ function generateSVG(type: 'tool' | 'category' | 'home', id?: string): string {
   </defs>
   <rect width="${width}" height="${height}" fill="url(#bg)"/>
   <rect x="60" y="60" width="500" height="510" rx="24" fill="rgba(255,255,255,0.05)"/>
-  <text x="110" y="180" font-family="Arial, sans-serif" font-size="120">${tool.icon}</text>
-  <text x="600" y="200" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="white">${tool.title}</text>
-  <text x="600" y="280" font-family="Arial, sans-serif" font-size="28" fill="url(#accent)">${tool.category} AI Tool</text>
-  <text x="600" y="360" font-family="Arial, sans-serif" font-size="26" fill="rgba(255,255,255,0.8)" textLength="520" lengthAdjust="spacingAndGlyphs">${tool.description}</text>
+  <text x="110" y="180" font-family="Arial, sans-serif" font-size="120">${escapeXml(tool.icon)}</text>
+  <text x="600" y="200" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="white">${escapeXml(tool.title)}</text>
+  <text x="600" y="280" font-family="Arial, sans-serif" font-size="28" fill="url(#accent)">${escapeXml(tool.category)} AI Tool</text>
+  <text x="600" y="360" font-family="Arial, sans-serif" font-size="26" fill="rgba(255,255,255,0.8)" textLength="520" lengthAdjust="spacingAndGlyphs">${escapeXml(tool.description)}</text>
   <rect x="600" y="420" width="140" height="50" rx="25" fill="url(#accent)"/>
-  <text x="670" y="455" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">★ ${tool.rating}</text>
+  <text x="670" y="455" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">★ ${escapeXml(tool.rating)}</text>
   <text x="60" y="590" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="white">ToolsML</text>
   <text x="240" y="590" font-family="Arial, sans-serif" font-size="24" fill="rgba(255,255,255,0.6)">toolsml.com</text>
 </svg>`;
@@ -127,23 +136,23 @@ function generateSVG(type: 'tool' | 'category' | 'home', id?: string): string {
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" style="stop-color:#0f172a"/>
-      <stop offset="100%" style="stop-color:${cat.color}33"/>
+      <stop offset="100%" style="stop-color:${escapeXml(cat.color)}33"/>
     </linearGradient>
     <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:${cat.color}"/>
-      <stop offset="100%" style="stop-color:${cat.color}cc"/>
+      <stop offset="0%" style="stop-color:${escapeXml(cat.color)}"/>
+      <stop offset="100%" style="stop-color:${escapeXml(cat.color)}cc"/>
     </linearGradient>
   </defs>
   <rect width="${width}" height="${height}" fill="url(#bg)"/>
-  <circle cx="200" cy="315" r="120" fill="${cat.color}22" stroke="${cat.color}" stroke-width="3"/>
-  <text x="200" y="350" font-family="Arial, sans-serif" font-size="100" text-anchor="middle">${cat.icon}</text>
-  <text x="400" y="260" font-family="Arial, sans-serif" font-size="56" font-weight="bold" fill="white">Best ${cat.title} AI Tools</text>
-  <text x="400" y="330" font-family="Arial, sans-serif" font-size="32" fill="url(#accent)">2025 Complete Guide</text>
-  <text x="400" y="400" font-family="Arial, sans-serif" font-size="24" fill="rgba(255,255,255,0.7)">${cat.description}</text>
+  <circle cx="200" cy="315" r="120" fill="${escapeXml(cat.color)}22" stroke="${escapeXml(cat.color)}" stroke-width="3"/>
+  <text x="200" y="350" font-family="Arial, sans-serif" font-size="100" text-anchor="middle">${escapeXml(cat.icon)}</text>
+  <text x="400" y="260" font-family="Arial, sans-serif" font-size="56" font-weight="bold" fill="white">Best ${escapeXml(cat.title)} AI Tools</text>
+  <text x="400" y="330" font-family="Arial, sans-serif" font-size="32" fill="url(#accent)">2026 Complete Guide</text>
+  <text x="400" y="400" font-family="Arial, sans-serif" font-size="24" fill="rgba(255,255,255,0.7)">${escapeXml(cat.description)}</text>
   <rect x="400" y="450" width="200" height="50" rx="25" fill="url(#accent)"/>
   <text x="500" y="485" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="white" text-anchor="middle">Compare Tools</text>
   <text x="60" y="590" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="white">ToolsML</text>
-  <text x="240" y="590" font-family="Arial, sans-serif" font-size="24" fill="rgba(255,255,255,0.6)">toolsml.com/category/${id}</text>
+  <text x="240" y="590" font-family="Arial, sans-serif" font-size="24" fill="rgba(255,255,255,0.6)">toolsml.com/category/${escapeXml(id)}</text>
 </svg>`;
   }
   
@@ -162,8 +171,8 @@ function generateSVG(type: 'tool' | 'category' | 'home', id?: string): string {
   </defs>
   <rect width="${width}" height="${height}" fill="url(#bg)"/>
   <text x="600" y="250" font-family="Arial, sans-serif" font-size="72" font-weight="bold" fill="white" text-anchor="middle">ToolsML</text>
-  <text x="600" y="320" font-family="Arial, sans-serif" font-size="36" fill="url(#accent)" text-anchor="middle">Discover and Compare Best AI Tools 2025</text>
-  <text x="600" y="400" font-family="Arial, sans-serif" font-size="28" fill="rgba(255,255,255,0.8)" text-anchor="middle">1000+ AI Tools - 200+ Categories - Weekly Updates</text>
+  <text x="600" y="320" font-family="Arial, sans-serif" font-size="36" fill="url(#accent)" text-anchor="middle">Discover and Compare Best AI Tools 2026</text>
+  <text x="600" y="400" font-family="Arial, sans-serif" font-size="28" fill="rgba(255,255,255,0.8)" text-anchor="middle">Curated AI Tools - 13 Categories - Weekly Updates</text>
   <rect x="450" y="460" width="300" height="60" rx="30" fill="url(#accent)"/>
   <text x="600" y="502" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">Explore Now</text>
   <text x="600" y="590" font-family="Arial, sans-serif" font-size="24" fill="rgba(255,255,255,0.6)" text-anchor="middle">toolsml.com</text>

@@ -6,7 +6,7 @@
  * Usage: node scripts/generate-sitemap.js
  */
 
-import { writeFileSync, mkdirSync } from 'fs';
+import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { 
@@ -22,6 +22,14 @@ import { CATEGORIES } from '../src/lib/constants.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const publicDir = join(__dirname, '../public');
+const distDir = join(__dirname, '../dist');
+
+const writeToTargets = (filename, content) => {
+  writeFileSync(join(publicDir, filename), content, 'utf8');
+  if (existsSync(distDir)) {
+    writeFileSync(join(distDir, filename), content, 'utf8');
+  }
+};
 
 console.log('🚀 Generating sitemaps for ToolsML...\n');
 
@@ -32,39 +40,39 @@ try {
   // Generate main sitemap
   console.log('📝 Generating main sitemap...');
   const mainSitemap = generateSitemapXML();
-  writeFileSync(join(publicDir, 'sitemap.xml'), mainSitemap, 'utf8');
+  writeToTargets('sitemap.xml', mainSitemap);
   console.log('✅ Generated sitemap.xml');
 
   // Generate image sitemap
   console.log('📝 Generating image sitemap...');
   const imageSitemap = generateImageSitemapXML();
-  writeFileSync(join(publicDir, 'sitemap-images.xml'), imageSitemap, 'utf8');
+  writeToTargets('sitemap-images.xml', imageSitemap);
   console.log('✅ Generated sitemap-images.xml');
 
   // Generate news sitemap
   console.log('📝 Generating news sitemap...');
   const newsSitemap = generateNewsSitemapXML();
-  writeFileSync(join(publicDir, 'sitemap-news.xml'), newsSitemap, 'utf8');
+  writeToTargets('sitemap-news.xml', newsSitemap);
   console.log('✅ Generated sitemap-news.xml');
 
   // Generate category-specific sitemaps
   console.log('📝 Generating category-specific sitemaps...');
   CATEGORIES.forEach(category => {
     const categorySitemap = generateCategorySitemapXML(category.value);
-    writeFileSync(join(publicDir, `sitemap-${category.value}.xml`), categorySitemap, 'utf8');
+    writeToTargets(`sitemap-${category.value}.xml`, categorySitemap);
     console.log(`✅ Generated sitemap-${category.value}.xml`);
   });
 
   // Generate sitemap index
   console.log('📝 Generating sitemap index...');
   const sitemapIndex = generateSitemapIndex();
-  writeFileSync(join(publicDir, 'sitemap-index.xml'), sitemapIndex, 'utf8');
+  writeToTargets('sitemap-index.xml', sitemapIndex);
   console.log('✅ Generated sitemap-index.xml');
 
   // Generate robots.txt
   console.log('📝 Generating robots.txt...');
   const robotsTxt = generateRobotsTxt();
-  writeFileSync(join(publicDir, 'robots.txt'), robotsTxt, 'utf8');
+  writeToTargets('robots.txt', robotsTxt);
   console.log('✅ Generated robots.txt');
 
   console.log('\n🎉 All sitemaps generated successfully!');

@@ -41,7 +41,7 @@ const RecentlyAdded = () => {
           </div>
           
           <Link
-            to="/updates"
+            to="/changelog"
             className="text-primary hover:underline font-medium hidden sm:block"
           >
             See all updates →
@@ -86,7 +86,7 @@ const RecentlyAdded = () => {
                   <a
                     href={tool.website}
                     target="_blank"
-                    rel="nofollow sponsored"
+                    rel="nofollow sponsored noopener noreferrer"
                     className="text-muted-foreground hover:text-foreground transition-colors"
                     aria-label={`Visit ${tool.title} website`}
                   >
@@ -100,7 +100,7 @@ const RecentlyAdded = () => {
 
         <div className="text-center mt-6 sm:hidden">
           <Link
-            to="/updates"
+            to="/changelog"
             className="text-primary hover:underline font-medium"
           >
             See all updates →

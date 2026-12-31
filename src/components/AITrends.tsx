@@ -9,7 +9,7 @@ const AITrends = () => {
       category: "Multimodal AI",
       title: "Text, Image, Video & Audio Combined",
       description: "AI tools are evolving beyond single-format processing. The latest generation seamlessly handles text, images, videos, and audio in one unified workflow. GPT-4V, Gemini, and Claude now understand images contextually, while tools like Runway ML and Descript merge video editing with AI transcription and voice cloning.",
-      trend: "📈 +285% adoption in 2025",
+      trend: "📈 +285% adoption growth",
       tools: ["GPT-4V", "Gemini Ultra", "Claude Opus"]
     },
     {
@@ -17,7 +17,7 @@ const AITrends = () => {
       category: "AI Agents",
       title: "Autonomous Task Execution",
       description: "Moving beyond chatbots, AI agents can now execute complex multi-step tasks independently. From AutoGPT to Microsoft Copilot, these agents plan, research, write code, and complete projects with minimal human intervention. They're revolutionizing productivity by handling entire workflows autonomously.",
-      trend: "🚀 Top growth category of 2025",
+      trend: "🚀 Top growth category",
       tools: ["AutoGPT", "AgentGPT", "Microsoft Copilot"]
     },
     {
@@ -60,14 +60,14 @@ const AITrends = () => {
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 bg-primary/10 rounded-full px-4 py-2 mb-4">
             <TrendingUp className="w-5 h-5 text-primary" />
-            <span className="text-sm font-semibold text-primary">2025 Industry Insights</span>
+            <span className="text-sm font-semibold text-primary">2026 Industry Insights</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
             Latest AI Tool Trends & Innovations
           </h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
             Stay ahead of the curve with the newest developments in artificial intelligence. 
-            From breakthrough capabilities to emerging categories, discover what's shaping the future of AI tools in 2025.
+            From breakthrough capabilities to emerging categories, discover what's shaping the future of AI tools in 2026.
           </p>
         </div>
 

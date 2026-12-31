@@ -25,13 +25,6 @@ export const organizationSchema = {
     "contactType": "Customer Service",
     "url": `${BASE_URL}/contact`,
     "email": "hello@toolsml.com"
-  },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "reviewCount": "50000",
-    "bestRating": "5",
-    "worstRating": "1"
   }
 };
 
@@ -318,7 +311,7 @@ export const generateCompleteCategorySchema = (category: string, tools: Tool[], 
   const categoryName = category.charAt(0).toUpperCase() + category.slice(1);
   
   const collectionSchema = generateCollectionPageSchema({
-    name: `Best ${categoryName} AI Tools 2025`,
+    name: `Best ${categoryName} AI Tools ${new Date().getFullYear()}`,
     description,
     url: `/category/${category}`,
     toolCount: tools.length,

@@ -329,31 +329,34 @@ export default {
     // Check if this is a bot request
     if (isBot(userAgent)) {
       const trusted = isTrustedBot(userAgent);
-      
-      // Apply rate limiting for prerender requests (with KV fallback)
-      const rateLimit = await checkRateLimitWithKV(clientIP, trusted, env);
-      
-      if (rateLimit.limited) {
-        console.log(`[Rate Limited] UA: ${userAgent.substring(0, 50)}..., Trusted: ${trusted}`);
+      let rateLimit = { limited: false, remaining: RATE_LIMIT_CONFIG.maxRequests, resetIn: RATE_LIMIT_CONFIG.windowSeconds };
+
+      // Exempt trusted search engine bots from rate limiting so crawls are never throttled
+      if (!trusted) {
+        rateLimit = await checkRateLimitWithKV(clientIP, false, env);
         
-        return new Response('Too Many Requests', {
-          status: 429,
-          headers: {
-            'Content-Type': 'text/plain',
-            'Retry-After': String(rateLimit.resetIn),
-            'X-RateLimit-Remaining': '0',
-            'X-RateLimit-Reset': String(rateLimit.resetIn),
-            // Allow search engines to retry later
-            'X-Robots-Tag': 'noindex',
-          },
-        });
+        if (rateLimit.limited) {
+          console.log(`[Rate Limited] UA: ${userAgent.substring(0, 50)}..., Trusted: ${trusted}`);
+          
+          // Never attach X-Robots-Tag: noindex to 429 responses
+          return new Response('Too Many Requests', {
+            status: 429,
+            headers: {
+              'Content-Type': 'text/plain',
+              'Retry-After': String(rateLimit.resetIn),
+              'X-RateLimit-Remaining': '0',
+              'X-RateLimit-Reset': String(rateLimit.resetIn),
+            },
+          });
+        }
       }
       
       try {
-        // Build prerender URL with the path
-        const prerenderUrl = `${PRERENDER_URL}?path=${encodeURIComponent(url.pathname)}`;
+        // Normalize trailing slash before forwarding to prerender
+        const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
+        const prerenderUrl = `${PRERENDER_URL}?path=${encodeURIComponent(normalizedPath)}`;
         
-        console.log(`[Bot Detected] UA: ${userAgent.substring(0, 50)}..., Path: ${url.pathname}, Trusted: ${trusted}`);
+        console.log(`[Bot Detected] UA: ${userAgent.substring(0, 50)}..., Path: ${normalizedPath}, Trusted: ${trusted}`);
         
         const prerenderResponse = await fetch(prerenderUrl, {
           headers: {
@@ -362,17 +365,22 @@ export default {
           },
         });
         
-        if (prerenderResponse.ok) {
+        // Forward valid prerender responses including legitimate 404s and X-Robots-Tag
+        if (prerenderResponse.ok || prerenderResponse.status === 404) {
           const html = await prerenderResponse.text();
+          const robotsTag = prerenderResponse.headers.get('X-Robots-Tag') || (prerenderResponse.status === 404 ? 'noindex, nofollow' : 'index, follow');
+          const cacheControl = prerenderResponse.status === 200
+            ? 'public, max-age=86400, s-maxage=86400'
+            : 'public, max-age=300';
           
           return new Response(html, {
-            status: 200,
+            status: prerenderResponse.status,
             headers: {
               'Content-Type': 'text/html; charset=utf-8',
-              'Cache-Control': 'public, max-age=86400, s-maxage=86400',
+              'Cache-Control': cacheControl,
               'X-Prerendered': 'true',
               'X-Prerender-Bot': userAgent.substring(0, 100),
-              'X-Robots-Tag': 'index, follow',
+              'X-Robots-Tag': robotsTag,
               'X-RateLimit-Remaining': String(rateLimit.remaining),
             },
           });

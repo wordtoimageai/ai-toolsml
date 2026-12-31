@@ -99,6 +99,7 @@ export const useAuth = (): AuthState & {
             fetchProfile(session.user.id).catch(console.error);
           } else {
             setProfile(null);
+            setRoles([]);
           }
           setLoading(false);
         }, 0);
@@ -133,6 +134,13 @@ export const useAuth = (): AuthState & {
           .eq('user_id', userId)
       ]);
 
+      // Set roles from user_roles table (server-side source of truth)
+      if (!rolesResult.error && rolesResult.data) {
+        setRoles(rolesResult.data.map(r => r.role as UserRole));
+      } else {
+        setRoles([]);
+      }
+
       if (profileResult.error) {
         if (import.meta.env.DEV) {
           console.error('Error fetching profile:', profileResult.error);
@@ -144,13 +152,6 @@ export const useAuth = (): AuthState & {
         ...profileResult.data,
         privacy_preferences: profileResult.data.privacy_preferences as Profile['privacy_preferences']
       });
-
-      // Set roles from user_roles table (server-side source of truth)
-      if (!rolesResult.error && rolesResult.data) {
-        setRoles(rolesResult.data.map(r => r.role as UserRole));
-      } else {
-        setRoles([]);
-      }
     } catch (error) {
       if (import.meta.env.DEV) {
         console.error('Error fetching profile:', error);

@@ -92,7 +92,7 @@ export const ProFeatureGate = ({
             </>
           ) : (
             <Button asChild>
-              <Link to="/pricing">Upgrade to Pro</Link>
+              <Link to="/advertise">Upgrade to Pro</Link>
             </Button>
           )}
         </div>

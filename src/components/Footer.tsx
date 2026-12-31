@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { tools } from "@/data/tools";
+import { slugifyTag } from "@/lib/utils";
 
 // All categories for comprehensive internal linking
 const allCategories = [
@@ -52,7 +53,7 @@ const Footer = () => {
           <div className="lg:col-span-1 space-y-4">
             <h3 className="text-2xl font-black text-gradient">ToolsML</h3>
             <p className="text-gray-400 leading-relaxed text-sm">
-              Discover and compare 500+ AI tools for every task. Human-curated directory updated weekly.
+              Discover and compare curated AI tools for every task. Human-reviewed directory updated weekly.
             </p>
             <div className="flex flex-col gap-2">
               <Link to="/about" className="text-gray-400 hover:text-white text-sm transition-colors">About Us</Link>
@@ -102,7 +103,7 @@ const Footer = () => {
               {allTags.map((tag) => (
                 <Link 
                   key={tag} 
-                  to={`/tag/${encodeURIComponent(tag)}`} 
+                  to={`/tag/${slugifyTag(tag)}`} 
                   className="text-xs text-gray-400 hover:text-white transition-colors bg-gray-800 px-2 py-1 rounded"
                 >
                   {tag}

@@ -4,6 +4,7 @@ import AdvancedSEO from '@/components/AdvancedSEO';
 import Breadcrumb from '@/components/Breadcrumb';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import { Clock, Play, BookOpen } from 'lucide-react';
 
 const tutorials = [
@@ -14,6 +15,7 @@ const tutorials = [
     duration: "15 min",
     level: "Beginner",
     category: "Writing",
+    categorySlug: "writing",
     icon: "✍️",
     steps: 5
   },
@@ -24,6 +26,7 @@ const tutorials = [
     duration: "25 min",
     level: "Intermediate",
     category: "Design",
+    categorySlug: "design",
     icon: "🎨",
     steps: 8
   },
@@ -34,6 +37,7 @@ const tutorials = [
     duration: "20 min",
     level: "Advanced",
     category: "Productivity",
+    categorySlug: "productivity",
     icon: "⚡",
     steps: 6
   },
@@ -44,6 +48,7 @@ const tutorials = [
     duration: "18 min",
     level: "Intermediate",
     category: "Development",
+    categorySlug: "coding",
     icon: "💻",
     steps: 7
   },
@@ -54,6 +59,7 @@ const tutorials = [
     duration: "22 min",
     level: "Beginner",
     category: "Marketing",
+    categorySlug: "marketing",
     icon: "📈",
     steps: 6
   },
@@ -64,6 +70,7 @@ const tutorials = [
     duration: "16 min",
     level: "Intermediate",
     category: "Research",
+    categorySlug: "research",
     icon: "🔬",
     steps: 5
   }
@@ -148,9 +155,11 @@ const Tutorials = () => {
                     </div>
                   </div>
 
-                  <Button className="btn-gradient w-full">
-                    <Play className="mr-2 h-4 w-4" />
-                    Start Tutorial
+                  <Button asChild className="btn-gradient w-full">
+                    <Link to={`/category/${tutorial.categorySlug}`}>
+                      <Play className="mr-2 h-4 w-4" />
+                      Explore {tutorial.category} Tools
+                    </Link>
                   </Button>
                 </div>
               ))}
@@ -165,11 +174,11 @@ const Tutorials = () => {
                   We're constantly adding new tutorials. Suggest a topic or request a specific tutorial.
                 </p>
                 <div className="flex gap-4 justify-center">
-                  <Button className="btn-gradient">
-                    Request Tutorial
+                  <Button asChild className="btn-gradient">
+                    <Link to="/contact">Request Tutorial</Link>
                   </Button>
-                  <Button variant="outline">
-                    Browse All Tools
+                  <Button asChild variant="outline">
+                    <Link to="/browse">Browse All Tools</Link>
                   </Button>
                 </div>
               </div>

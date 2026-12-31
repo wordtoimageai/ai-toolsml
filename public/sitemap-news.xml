@@ -2,36 +2,36 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
-    <loc>https://toolsml.com/blog/ai-tools-2025-trends</loc>
+    <loc>https://toolsml.com/blog/future-ai-tools-2025</loc>
     <news:news>
       <news:publication>
         <news:name>ToolsML</news:name>
         <news:language>en</news:language>
       </news:publication>
-      <news:publication_date>2026-12-08T16:42:09.391Z</news:publication_date>
-      <news:title>Top AI Tool Trends to Watch in 2025</news:title>
+      <news:publication_date>2025-01-15T00:00:00.000Z</news:publication_date>
+      <news:title>Future of AI Tools in 2025: Trends and Predictions</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://toolsml.com/blog/best-ai-writing-tools</loc>
+    <loc>https://toolsml.com/blog/choose-ai-writing-tool</loc>
     <news:news>
       <news:publication>
         <news:name>ToolsML</news:name>
         <news:language>en</news:language>
       </news:publication>
-      <news:publication_date>2026-12-07T16:42:09.391Z</news:publication_date>
-      <news:title>Best AI Writing Tools Compared: ChatGPT vs Claude vs Jasper</news:title>
+      <news:publication_date>2025-01-10T00:00:00.000Z</news:publication_date>
+      <news:title>How to Choose the Best AI Writing Tool for Your Needs</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://toolsml.com/blog/ai-productivity-guide</loc>
+    <loc>https://toolsml.com/blog/ai-design-tools-2025</loc>
     <news:news>
       <news:publication>
         <news:name>ToolsML</news:name>
         <news:language>en</news:language>
       </news:publication>
-      <news:publication_date>2026-12-06T16:42:09.391Z</news:publication_date>
-      <news:title>Complete Guide to AI Productivity Tools for Remote Teams</news:title>
+      <news:publication_date>2025-01-05T00:00:00.000Z</news:publication_date>
+      <news:title>Top AI Design Tools Compared: Complete Guide</news:title>
     </news:news>
   </url>
 </urlset>

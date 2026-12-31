@@ -36,7 +36,7 @@ const FeaturedTools = () => {
             </p>
           </div>
           <Link
-            to="/tools"
+            to="/browse"
             className="group flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-dark transition-colors"
           >
             View all tools
@@ -117,10 +117,10 @@ const FeaturedTools = () => {
         {/* CTA */}
         <div className="text-center mt-12">
           <Link
-            to="/tools"
+            to="/browse"
             className="btn-gradient inline-flex items-center gap-2 text-base"
           >
-            Explore All 1000+ Tools
+            Explore All Curated Tools
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

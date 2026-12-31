@@ -74,7 +74,6 @@ const AdvancedMetaTags = ({
       <meta property="og:image:width" content={imageWidth.toString()} />
       <meta property="og:image:height" content={imageHeight.toString()} />
       <meta property="og:image:alt" content={finalImageAlt} />
-      <meta property="og:image:type" content="image/jpeg" />
       <meta property="og:site_name" content="ToolsML" />
       <meta property="og:locale" content="en_US" />
       
@@ -115,22 +114,12 @@ const AdvancedMetaTags = ({
       <meta name="twitter:image:alt" content={finalImageAlt} />
       <meta name="twitter:domain" content="toolsml.com" />
       <meta name="twitter:url" content={fullUrl} />
-      
-      {/* Twitter App Card (for mobile deep linking) */}
-      <meta name="twitter:app:name:iphone" content="ToolsML" />
-      <meta name="twitter:app:name:ipad" content="ToolsML" />
-      <meta name="twitter:app:name:googleplay" content="ToolsML" />
-      
-      {/* Enhanced Facebook Tags */}
-      <meta property="fb:app_id" content="your-facebook-app-id" />
-      <meta property="fb:pages" content="your-facebook-page-id" />
 
       {/* LinkedIn Tags */}
       <meta property="og:see_also" content={`${baseUrl}/about`} />
       
       {/* Pinterest Tags */}
       <meta name="pinterest-rich-pin" content="true" />
-      <meta property="og:description" content={description} />
       
       {/* Mobile App Tags */}
       <meta name="apple-mobile-web-app-capable" content="yes" />

@@ -19,6 +19,7 @@ const NotFound = () => {
       <Helmet>
         <title>Page Not Found - ToolsML</title>
         <meta name="robots" content="noindex, nofollow" />
+        <meta name="prerender-status-code" content="404" />
         <meta name="description" content="The page you're looking for doesn't exist." />
       </Helmet>
       <div className="min-h-screen flex items-center justify-center bg-background">

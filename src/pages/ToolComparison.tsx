@@ -1,5 +1,5 @@
 import { useSearchParams, Link } from 'react-router-dom';
-import { getToolById } from '@/data/tools';
+import { getToolById, getSchemaPrice } from '@/data/tools';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SEO from '@/components/SEO';
@@ -14,12 +14,19 @@ const ToolComparison = () => {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   
-  const toolIds = searchParams.get('tools')?.split(',') || [];
-  const tools = toolIds.map(id => getToolById(id)).filter(Boolean);
+  const rawIds = searchParams.get('tools') || searchParams.get('ids') || '';
+  const toolIds = rawIds ? rawIds.split(',') : [];
+  const tools = toolIds.map(id => getToolById(id.trim())).filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   if (tools.length < 2) {
     return (
       <div className="min-h-screen">
+        <SEO
+          title="Compare AI Tools"
+          description="Choose at least 2 tools from our directory to see a detailed comparison."
+          url="/comparison"
+          noindex
+        />
         <Header />
         <main className="pt-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
@@ -44,7 +51,7 @@ const ToolComparison = () => {
       title: "Visiting Tool",
       description: `Redirecting to ${toolName}...`,
     });
-    window.open(website, '_blank');
+    window.open(website, '_blank', 'noopener,noreferrer');
   };
 
   const comparisonCategories = [
@@ -53,10 +60,8 @@ const ToolComparison = () => {
     { key: 'rating', label: 'Rating' },
     { key: 'company', label: 'Company' },
     { key: 'founded', label: 'Founded' },
-    { key: 'teamSize', label: 'Team Size' },
     { key: 'features', label: 'Key Features' },
-    { key: 'integrations', label: 'Tags' },
-    { key: 'useCases', label: 'Features' }
+    { key: 'integrations', label: 'Tags' }
   ];
 
   const jsonLd = {
@@ -73,8 +78,8 @@ const ToolComparison = () => {
         "operatingSystem": "Web",
         "offers": {
           "@type": "Offer",
-          "price": tool.pricing.split(' ')[0],
-          "priceCurrency": "USD"
+          "price": getSchemaPrice(tool),
+          "priceCurrency": tool.priceInfo?.currency || "USD"
         }
       }))
     }
@@ -86,6 +91,8 @@ const ToolComparison = () => {
         title={`Compare ${tools.map(t => t.title).join(' vs ')} - AI Tools Comparison`}
         description={`Detailed side-by-side comparison of ${tools.map(t => t.title).join(' and ')}. Compare features, pricing, and capabilities.`}
         keywords={`${tools.map(t => t.title).join(' vs ')}, AI tools comparison, ${tools.map(t => t.category).join(' ')}`}
+        url="/comparison"
+        noindex
         jsonLd={jsonLd}
       />
       <Header />

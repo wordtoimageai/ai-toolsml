@@ -17,6 +17,8 @@ interface AdvancedSEOProps {
   tool?: Tool;
   category?: string;
   pageType?: 'homepage' | 'tool' | 'category' | 'blog';
+  noindex?: boolean;
+  nofollow?: boolean;
 }
 
 /**
@@ -30,7 +32,9 @@ export const AdvancedSEO = ({
   url,
   tool,
   category,
-  pageType = 'homepage'
+  pageType = 'homepage',
+  noindex = false,
+  nofollow = false
 }: AdvancedSEOProps) => {
   // Generate optimized, dynamic content using SEO utility functions
   const seoTitle = title || (
@@ -49,13 +53,15 @@ export const AdvancedSEO = ({
         : generateMetaDescription()
   );
   
-  const seoKeywords = keywords || generateKeywords(tool?.title, tool?.category, tool?.tags);
+  const baseKeywords = keywords || generateKeywords(tool?.title, tool?.category, tool?.tags);
+  const seoKeywords = tool && tool.features.length > 0
+    ? `${baseKeywords}, ${tool.features.slice(0, 3).join(', ')}`
+    : baseKeywords;
   
   // Generate proper canonical URL - use provided path or derive from tool/category
   // IMPORTANT: Never use window.location for SSR/crawler compatibility
   const getCanonicalPath = (): string => {
     if (url) {
-      // If URL is already full, extract path; otherwise use as-is
       if (url.includes('http')) {
         try {
           return new URL(url).pathname;
@@ -70,9 +76,12 @@ export const AdvancedSEO = ({
     return '/';
   };
   
-  const cleanPath = getCanonicalPath();
-  // Use explicit base URL with proper path handling - never rely on runtime detection
-  const canonicalUrl = `https://toolsml.com${cleanPath === '/' ? '' : (cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`)}`;
+  const rawPath = getCanonicalPath();
+  const normalizedPath = rawPath === '/' ? '/' : (rawPath.startsWith('/') ? rawPath.replace(/\/+$/, '') : `/${rawPath.replace(/\/+$/, '')}`);
+  const canonicalUrl = `https://toolsml.com${normalizedPath}`;
+  const robotsContent = noindex
+    ? (nofollow ? 'noindex, nofollow' : 'noindex, follow')
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
   
   // Generate dynamic Open Graph image based on tool data
   const ogImage = image || (tool ? generateOGImage(tool.title, tool.category) : generateOGImage());
@@ -91,7 +100,7 @@ export const AdvancedSEO = ({
       <meta name="title" content={seoTitle} />
       <meta name="description" content={seoDescription} />
       <meta name="keywords" content={seoKeywords} />
-      <link rel="canonical" href={canonicalUrl} />
+      {!noindex && <link rel="canonical" href={canonicalUrl} />}
       
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={pageType === 'tool' ? 'article' : 'website'} />
@@ -106,27 +115,22 @@ export const AdvancedSEO = ({
       <meta property="og:locale" content="en_US" />
       
       {/* Twitter */}
-      <meta property="twitter:card" content="summary_large_image" />
-      <meta property="twitter:url" content={canonicalUrl} />
-      <meta property="twitter:title" content={seoTitle} />
-      <meta property="twitter:description" content={seoDescription} />
-      <meta property="twitter:image" content={fullImageUrl} />
-      <meta property="twitter:image:alt" content={`${seoTitle} - AI Tools Directory`} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:url" content={canonicalUrl} />
+      <meta name="twitter:title" content={seoTitle} />
+      <meta name="twitter:description" content={seoDescription} />
+      <meta name="twitter:image" content={fullImageUrl} />
+      <meta name="twitter:image:alt" content={`${seoTitle} - AI Tools Directory`} />
       <meta name="twitter:site" content="@toolsml" />
       <meta name="twitter:creator" content="@toolsml" />
       
       {/* Additional Meta Tags */}
-      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-      <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+      <meta name="robots" content={robotsContent} />
+      <meta name="googlebot" content={robotsContent} />
       <meta name="author" content="ToolsML Editorial Team" />
       <meta name="publisher" content="ToolsML" />
       <meta name="format-detection" content="telephone=no" />
       <meta name="theme-color" content="#667eea" />
-      
-      {/* Performance hints */}
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link rel="dns-prefetch" href="//toolsml.com" />
       
       {/* Structured data is handled by dedicated schema components (ProductSchema,
           OrganizationSchema, CollectionPageSchema) to avoid duplicate JSON-LD. */}
@@ -141,9 +145,6 @@ export const AdvancedSEO = ({
           <meta property="product:category" content={`AI ${tool.category} Tools`} />
           <meta property="product:rating:value" content={tool.rating.toString()} />
           <meta property="product:rating:count" content={tool.reviewCount.toString()} />
-          {tool.features.length > 0 && (
-            <meta name="keywords" content={`${tool.title}, ${tool.features.slice(0, 3).join(', ')}, ${tool.tags.join(', ')}`} />
-          )}
         </>
       )}
     </Helmet>

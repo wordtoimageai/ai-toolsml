@@ -1,13 +1,10 @@
 import { useState, useMemo, useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { useWebMCP } from "use-webmcp-tool";
-import { runWebMCPTool } from "@/lib/webmcp-telemetry";
+import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AdvancedSEO from "@/components/AdvancedSEO";
 import ToolCard from "@/components/ToolCard";
 import Pagination from "@/components/Pagination";
-import { ToolsGridSkeleton } from "@/components/LoadingStates";
 import ItemListSchema from "@/components/ItemListSchema";
 import Breadcrumb from "@/components/Breadcrumb";
 import { PopularTags, FeaturedToolsLinks, CategoryLinks, ContextualCTA } from "@/components/InternalLinks";
@@ -40,9 +37,9 @@ const categories = [
 ];
 
 const sortOptions = [
-  { label: "Best Match", value: "rating" },
+  { label: "Highest Rated", value: "rating" },
   { label: "Most Popular", value: "popularity" },
-  { label: "Newest First", value: "name" },
+  { label: "Alphabetical (A-Z)", value: "name" },
   { label: "Category", value: "category" },
   { label: "Pricing", value: "pricing" },
 ];
@@ -55,33 +52,16 @@ const pricingFilters = [
   { id: "subscription", label: "Subscription" },
 ];
 
-// Kept outside the component so the browser-agent tools register once.
-const EMPTY_INPUT_SCHEMA = { type: "object", properties: {}, additionalProperties: false } as const;
-const READ_ONLY = { readOnlyHint: true } as const;
-const FILTER_INPUT_SCHEMA = {
-  type: "object",
-  properties: {
-    search: { type: "string", description: "Search text; an empty string clears the search." },
-    category: { type: "string", enum: categories.map((c) => c.id), description: "Category to show; all removes the category filter." },
-    pricing: { type: "string", enum: pricingFilters.map((p) => p.id), description: "Pricing model to show; all removes the pricing filter." },
-    sort: { type: "string", enum: sortOptions.map((s) => s.value), description: "Sort order of the list." },
-  },
-  additionalProperties: false,
-} as const;
-
 const BrowseTools = () => {
-  const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const { search, category, sort, page, updateSearch, updateCategory, updateSort, updatePage, clearFilters } = useUrlState();
   const { trackEvent } = usePrivacyAnalytics();
   const [localSearch, setLocalSearch] = useState(search);
   const [pricingFilter, setPricingFilter] = useState("all");
-  const [, setSearchParams] = useSearchParams();
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 300);
-    return () => clearTimeout(timer);
-  }, []);
+    setLocalSearch(search);
+  }, [search]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -90,7 +70,7 @@ const BrowseTools = () => {
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [localSearch]);
+  }, [localSearch, search, updateSearch]);
 
   const allTools = getAllTools();
 
@@ -121,10 +101,10 @@ const BrowseTools = () => {
         tools = [...tools].sort((a, b) => a.category.localeCompare(b.category));
         break;
       case "pricing":
-        const pricingOrder = { free: 0, freemium: 1, paid: 2 };
+        const pricingOrder: Record<string, number> = { free: 0, freemium: 1, subscription: 2, paid: 3 };
         tools = [...tools].sort((a, b) => 
-          (pricingOrder[a.pricing.toLowerCase() as keyof typeof pricingOrder] || 2) - 
-          (pricingOrder[b.pricing.toLowerCase() as keyof typeof pricingOrder] || 2)
+          (pricingOrder[a.pricing.toLowerCase()] ?? 99) - 
+          (pricingOrder[b.pricing.toLowerCase()] ?? 99)
         );
         break;
       case "name":
@@ -147,71 +127,9 @@ const BrowseTools = () => {
     window.open(tool.website, '_blank', 'noopener,noreferrer');
   };
 
-  // One action for the browser-agent tool: checks every value first, then
-  // applies search, category and sort together so no partial change is left.
-  const applyFilters = (input: { search?: unknown; category?: unknown; pricing?: unknown; sort?: unknown }) => {
-    if (input.search !== undefined && typeof input.search !== "string") throw new Error("search must be text.");
-    if (input.category !== undefined && !categories.some((c) => c.id === input.category)) {
-      throw new Error(`Unknown category; expected one of ${categories.map((c) => c.id).join(", ")}.`);
-    }
-    if (input.pricing !== undefined && !pricingFilters.some((p) => p.id === input.pricing)) {
-      throw new Error(`Unknown pricing; expected one of ${pricingFilters.map((p) => p.id).join(", ")}.`);
-    }
-    if (input.sort !== undefined && !sortOptions.some((s) => s.value === input.sort)) {
-      throw new Error(`Unknown sort; expected one of ${sortOptions.map((s) => s.value).join(", ")}.`);
-    }
-    const nextSearch = input.search as string | undefined;
-    const nextCategory = input.category as string | undefined;
-    const nextSort = input.sort as string | undefined;
-    if (nextSearch !== undefined || nextCategory !== undefined || nextSort !== undefined) {
-      setSearchParams((previous) => {
-        const params = new URLSearchParams(previous);
-        if (nextSearch !== undefined) {
-          if (nextSearch) params.set("q", nextSearch);
-          else params.delete("q");
-        }
-        if (nextCategory !== undefined) {
-          if (nextCategory !== "all") params.set("category", nextCategory);
-          else params.delete("category");
-        }
-        if (nextSort !== undefined) params.set("sort", nextSort);
-        params.delete("page");
-        return params;
-      });
-    }
-    if (nextSearch !== undefined) setLocalSearch(nextSearch);
-    if (input.pricing !== undefined) setPricingFilter(input.pricing as string);
-  };
-
-  useWebMCP({
-    name: "list_shown_tools",
-    description: "List the AI tools currently shown on the Browse page, respecting the active search, filters, sort and page.",
-    inputSchema: EMPTY_INPUT_SCHEMA,
-    annotations: READ_ONLY,
-    execute: () =>
-      runWebMCPTool("list_shown_tools", () => {
-        if (isLoading) return "The tool list is still loading; try again in a moment.";
-        if (paginatedTools.length === 0) return "No tools match the current filters.";
-        const lines = paginatedTools.map((tool) => `${tool.id}: ${tool.title} (${tool.category}, ${tool.pricing})`);
-        return `${filteredTools.length} tools match; page ${page} of ${totalPages}.\n${lines.join("\n")}`;
-      }),
-  });
-
-  useWebMCP({
-    name: "filter_tools",
-    description: "Change which AI tools the Browse page shows by search text, category, pricing and sort order. Omitted values stay as they are.",
-    inputSchema: FILTER_INPUT_SCHEMA,
-    execute: (input: { search?: string; category?: string; pricing?: string; sort?: string }) =>
-      runWebMCPTool("filter_tools", () => {
-        applyFilters(input);
-        return "Filters updated. Use list_shown_tools to read the result.";
-      }),
-  });
-
   const activeFiltersCount = [search, category, pricingFilter !== "all"].filter(Boolean).length;
 
   const breadcrumbItems = [
-    { label: "Home", href: "/" },
     { label: "Browse All Tools" }
   ];
 
@@ -221,19 +139,9 @@ const BrowseTools = () => {
   
   const seoDescription = category
     ? `Explore our complete collection of ${category} AI tools. Filter by pricing, features, and more. Find the perfect AI tool for your needs.`
-    : `Explore ${allTools.length}+ AI tools in our complete directory. Filter by category, pricing, and features. Find the perfect AI tool for your needs.`;
+    : `Explore ${allTools.length} curated AI tools in our complete directory. Filter by category, pricing, and features. Find the perfect AI tool for your needs.`;
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="pt-20">
-          <ToolsGridSkeleton />
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+  const hasQueryFilters = Boolean(search || category || pricingFilter !== "all" || page > 1);
 
   return (
     <div className="min-h-screen bg-background">
@@ -243,6 +151,7 @@ const BrowseTools = () => {
         keywords="AI tools directory, browse AI tools, AI software, machine learning tools, artificial intelligence applications"
         url="/browse"
         pageType="homepage"
+        noindex={hasQueryFilters}
       />
       <ItemListSchema 
         items={paginatedTools}

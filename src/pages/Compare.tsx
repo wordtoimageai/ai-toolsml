@@ -11,24 +11,25 @@ import { useToast } from '@/hooks/use-toast';
 const Compare = () => {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  const ids = searchParams.get('ids')?.split(',') || [];
+  const rawIds = searchParams.get('ids') || searchParams.get('tools') || '';
+  const ids = rawIds ? rawIds.split(',') : [];
   
   const tools = ids
     .map(id => getToolById(id.trim()))
-    .filter(tool => tool !== undefined);
+    .filter((tool): tool is NonNullable<typeof tool> => tool !== undefined);
 
   const handleVisitTool = (toolName: string, website: string) => {
     toast({
       title: "Visiting Tool",
       description: `Redirecting to ${toolName}...`,
     });
-    window.open(website, '_blank');
+    window.open(website, '_blank', 'noopener,noreferrer');
   };
 
   if (tools.length === 0) {
     return (
       <div className="min-h-screen">
-        <AdvancedSEO title="Compare AI Tools - ToolsML" url="/compare" pageType="homepage" />
+        <AdvancedSEO title="Compare AI Tools - ToolsML" url="/compare" pageType="homepage" noindex />
         <Header />
         
         <main className="pt-20">
@@ -42,7 +43,7 @@ const Compare = () => {
                 Add tools to comparison from the main directory
               </p>
               <Button asChild className="btn-gradient">
-                <Link to="/">
+                <Link to="/browse">
                   Browse Tools
                 </Link>
               </Button>
@@ -62,6 +63,7 @@ const Compare = () => {
         description={`Side-by-side comparison of ${tools.map(t => t.title).join(', ')}. Compare features, pricing, and reviews.`}
         url="/compare"
         pageType="homepage"
+        noindex
       />
       <Header />
       

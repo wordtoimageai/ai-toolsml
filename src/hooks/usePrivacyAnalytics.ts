@@ -184,12 +184,18 @@ export const usePrivacyAnalytics = () => {
   }, [trackEvent]);
 
   const trackToolVisit = useCallback((toolId: string, toolName: string, url: string) => {
+    let destinationDomain = '';
+    try {
+      destinationDomain = new URL(url).hostname;
+    } catch {
+      destinationDomain = '';
+    }
     return trackEvent({
       event_type: 'tool_visit',
       tool_id: toolId,
       event_data: {
         tool_name: toolName,
-        destination_domain: new URL(url).hostname, // Only track domain, not full URL
+        destination_domain: destinationDomain, // Only track domain, not full URL
         timestamp: Date.now()
       }
     });

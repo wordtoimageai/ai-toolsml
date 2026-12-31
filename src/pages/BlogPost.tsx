@@ -187,6 +187,12 @@ const BlogPost = () => {
   if (!slug || !blogPosts[slug as keyof typeof blogPosts]) {
     return (
       <div className="min-h-screen">
+        <SEO
+          title="Post Not Found"
+          description="The blog post you're looking for doesn't exist."
+          noindex
+          nofollow
+        />
         <Header />
         <main className="pt-20">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
@@ -220,6 +226,8 @@ const BlogPost = () => {
     }
   };
 
+  const canonicalUrl = `https://toolsml.com/blog/${slug}`;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -236,7 +244,7 @@ const BlogPost = () => {
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": window.location.href
+      "@id": canonicalUrl
     }
   };
 
@@ -246,6 +254,7 @@ const BlogPost = () => {
         title={post.title}
         description={post.excerpt}
         keywords={post.tags.join(', ')}
+        url={canonicalUrl}
         type="article"
         jsonLd={jsonLd}
       />

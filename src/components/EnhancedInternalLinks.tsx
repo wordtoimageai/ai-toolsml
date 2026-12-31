@@ -328,7 +328,7 @@ export const AlternativeTools = ({ currentTool, maxItems = 4, className }: Alter
 
         <div className="text-center mt-8">
           <Button variant="outline" asChild>
-            <Link to={`/compare?tools=${currentTool.id},${alternatives[0]?.id}`}>
+            <Link to={`/compare?ids=${currentTool.id},${alternatives[0]?.id}`}>
               Compare {currentTool.title} vs {alternatives[0]?.title}
             </Link>
           </Button>

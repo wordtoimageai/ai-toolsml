@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { Tool } from '@/data/tools';
+import { Tool, getSchemaPrice } from '@/data/tools';
 
 interface CollectionPageSchemaProps {
   category: string;
@@ -17,41 +17,19 @@ const CollectionPageSchema = ({
   description 
 }: CollectionPageSchemaProps) => {
   const categoryName = category.charAt(0).toUpperCase() + category.slice(1);
+  const currentYear = new Date().getFullYear();
   
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": `Best ${categoryName} AI Tools 2025`,
+    "name": `Best ${categoryName} AI Tools ${currentYear}`,
     "description": description,
     "url": `https://toolsml.com/category/${category}`,
     "inLanguage": "en-US",
     "isPartOf": {
       "@type": "WebSite",
       "name": "ToolsML",
-      "url": "https://toolsml.com"
-    },
-    "breadcrumb": {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://toolsml.com"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Categories",
-          "item": "https://toolsml.com/categories"
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": categoryName,
-          "item": `https://toolsml.com/category/${category}`
-        }
-      ]
+      "url": "https://toolsml.com/"
     },
     "mainEntity": {
       "@type": "ItemList",
@@ -78,8 +56,8 @@ const CollectionPageSchema = ({
           },
           "offers": {
             "@type": "Offer",
-            "price": tool.pricing === 'Free' ? "0" : null,
-            "priceCurrency": "USD"
+            "price": getSchemaPrice(tool),
+            "priceCurrency": tool.priceInfo?.currency || "USD"
           }
         }
       }))

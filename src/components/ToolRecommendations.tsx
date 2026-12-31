@@ -27,9 +27,10 @@ const ToolRecommendations = ({
 
   const handleRecommendationClick = (tool: Tool, source: 'similar' | 'trending' | 'personalized') => {
     trackEvent({
-      event_type: 'recommendation_click',
+      event_type: 'feature_usage',
       tool_id: tool.id,
       event_data: {
+        feature: 'recommendation_click',
         tool_name: tool.title,
         source,
         current_tool_id: currentTool?.id || 'none'

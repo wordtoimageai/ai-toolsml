@@ -68,8 +68,9 @@ const UserReviews = ({ toolId }: UserReviewsProps) => {
     setReviews(prev => [...prev, newReview]);
     
     trackEvent({
-      event_type: 'review_submitted',
+      event_type: 'feature_usage',
       event_data: {
+        feature: 'review_submitted',
         rating: review.rating,
         has_content: !!review.content
       },
@@ -97,164 +98,14 @@ const UserReviews = ({ toolId }: UserReviewsProps) => {
       );
       
       trackEvent({
-        event_type: 'review_helpful_vote',
+        event_type: 'feature_usage',
         tool_id: toolId,
         event_data: {
+          feature: 'review_helpful_vote',
           review_id: reviewId
         }
       });
     }
-  };
-
-  const ReviewForm = () => {
-    const [formData, setFormData] = useState({
-      userName: '',
-      userRole: '',
-      rating: 5,
-      title: '',
-      content: '',
-      pros: '',
-      cons: '',
-    });
-
-    const handleSubmit = async (e: React.FormEvent) => {
-      e.preventDefault();
-      setIsSubmitting(true);
-
-      try {
-        const review = {
-          toolId,
-          userName: formData.userName || 'Anonymous',
-          userRole: formData.userRole || 'User',
-          rating: formData.rating,
-          title: formData.title,
-          content: formData.content,
-          pros: formData.pros.split(',').map(p => p.trim()).filter(Boolean),
-          cons: formData.cons.split(',').map(c => c.trim()).filter(Boolean),
-          verified: false,
-        };
-
-        saveReview(review);
-        setShowReviewForm(false);
-        setFormData({
-          userName: '',
-          userRole: '',
-          rating: 5,
-          title: '',
-          content: '',
-          pros: '',
-          cons: '',
-        });
-
-        toast({
-          title: "Review submitted!",
-          description: "Thank you for sharing your experience.",
-        });
-      } catch (error) {
-        toast({
-          title: "Error submitting review",
-          description: "Please try again later.",
-          variant: "destructive",
-        });
-      } finally {
-        setIsSubmitting(false);
-      }
-    };
-
-    return (
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="userName">Name</Label>
-            <Input
-              id="userName"
-              value={formData.userName}
-              onChange={(e) => setFormData(prev => ({ ...prev, userName: e.target.value }))}
-              placeholder="Your name (optional)"
-            />
-          </div>
-          <div>
-            <Label htmlFor="userRole">Role</Label>
-            <Input
-              id="userRole"
-              value={formData.userRole}
-              onChange={(e) => setFormData(prev => ({ ...prev, userRole: e.target.value }))}
-              placeholder="e.g., Developer, Marketer"
-            />
-          </div>
-        </div>
-
-        <div>
-          <Label>Rating</Label>
-          <div className="flex gap-1 mt-1">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                type="button"
-                onClick={() => setFormData(prev => ({ ...prev, rating: star }))}
-                className="p-1"
-              >
-                <Star 
-                  className={`w-6 h-6 ${
-                    star <= formData.rating 
-                      ? 'fill-yellow-400 text-yellow-400' 
-                      : 'text-gray-300'
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <Label htmlFor="title">Review Title</Label>
-          <Input
-            id="title"
-            required
-            value={formData.title}
-            onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-            placeholder="Summarize your experience"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="content">Your Review</Label>
-          <Textarea
-            id="content"
-            required
-            value={formData.content}
-            onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
-            placeholder="Share your detailed experience with this tool..."
-            rows={4}
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="pros">Pros (comma separated)</Label>
-            <Input
-              id="pros"
-              value={formData.pros}
-              onChange={(e) => setFormData(prev => ({ ...prev, pros: e.target.value }))}
-              placeholder="Easy to use, Great support"
-            />
-          </div>
-          <div>
-            <Label htmlFor="cons">Cons (comma separated)</Label>
-            <Input
-              id="cons"
-              value={formData.cons}
-              onChange={(e) => setFormData(prev => ({ ...prev, cons: e.target.value }))}
-              placeholder="Expensive, Limited features"
-            />
-          </div>
-        </div>
-
-        <Button type="submit" disabled={isSubmitting} className="w-full">
-          {isSubmitting ? 'Submitting...' : 'Submit Review'}
-        </Button>
-      </form>
-    );
   };
 
   const averageRating = reviews.length > 0 
@@ -280,7 +131,14 @@ const UserReviews = ({ toolId }: UserReviewsProps) => {
               <DialogHeader>
                 <DialogTitle>Write a Review</DialogTitle>
               </DialogHeader>
-              <ReviewForm />
+              <ReviewForm
+                onSubmitReview={(review) => {
+                  saveReview(review);
+                  setShowReviewForm(false);
+                }}
+                isSubmitting={isSubmitting}
+                setIsSubmitting={setIsSubmitting}
+              />
             </DialogContent>
           </Dialog>
         </div>
@@ -304,7 +162,7 @@ const UserReviews = ({ toolId }: UserReviewsProps) => {
           </div>
         ) : (
           <div className="space-y-6">
-            {reviews
+            {[...reviews]
               .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
               .map((review) => (
                 <div key={review.id} className="border-b border-border pb-6 last:border-b-0">
@@ -400,3 +258,159 @@ const UserReviews = ({ toolId }: UserReviewsProps) => {
 };
 
 export default UserReviews;
+
+interface ReviewFormProps {
+  onSubmitReview: (review: Omit<Review, 'id' | 'toolId' | 'createdAt' | 'helpfulVotes'>) => void;
+  isSubmitting: boolean;
+  setIsSubmitting: (val: boolean) => void;
+}
+
+const ReviewForm = ({ onSubmitReview, isSubmitting, setIsSubmitting }: ReviewFormProps) => {
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    userName: '',
+    userRole: '',
+    rating: 5,
+    title: '',
+    content: '',
+    pros: '',
+    cons: '',
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      const review = {
+        userName: formData.userName || 'Anonymous',
+        userRole: formData.userRole || 'User',
+        rating: formData.rating,
+        title: formData.title,
+        content: formData.content,
+        pros: formData.pros.split(',').map(p => p.trim()).filter(Boolean),
+        cons: formData.cons.split(',').map(c => c.trim()).filter(Boolean),
+        verified: false,
+      };
+
+      onSubmitReview(review as Omit<Review, 'id' | 'toolId' | 'createdAt' | 'helpfulVotes'>);
+      setFormData({
+        userName: '',
+        userRole: '',
+        rating: 5,
+        title: '',
+        content: '',
+        pros: '',
+        cons: '',
+      });
+
+      toast({
+        title: "Review submitted!",
+        description: "Thank you for sharing your experience.",
+      });
+    } catch {
+      toast({
+        title: "Error submitting review",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="userName">Name</Label>
+          <Input
+            id="userName"
+            value={formData.userName}
+            onChange={(e) => setFormData(prev => ({ ...prev, userName: e.target.value }))}
+            placeholder="Your name (optional)"
+          />
+        </div>
+        <div>
+          <Label htmlFor="userRole">Role</Label>
+          <Input
+            id="userRole"
+            value={formData.userRole}
+            onChange={(e) => setFormData(prev => ({ ...prev, userRole: e.target.value }))}
+            placeholder="e.g., Developer, Marketer"
+          />
+        </div>
+      </div>
+
+      <div>
+        <Label>Rating</Label>
+        <div className="flex gap-1 mt-1">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <button
+              key={star}
+              type="button"
+              onClick={() => setFormData(prev => ({ ...prev, rating: star }))}
+              className="p-1"
+            >
+              <Star 
+                className={`w-6 h-6 ${
+                  star <= formData.rating 
+                    ? 'fill-yellow-400 text-yellow-400' 
+                    : 'text-gray-300'
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <Label htmlFor="title">Review Title</Label>
+        <Input
+          id="title"
+          required
+          value={formData.title}
+          onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+          placeholder="Summarize your experience"
+        />
+      </div>
+
+      <div>
+        <Label htmlFor="content">Your Review</Label>
+        <Textarea
+          id="content"
+          required
+          value={formData.content}
+          onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
+          placeholder="Share your detailed experience with this tool..."
+          rows={4}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="pros">Pros (comma separated)</Label>
+          <Input
+            id="pros"
+            value={formData.pros}
+            onChange={(e) => setFormData(prev => ({ ...prev, pros: e.target.value }))}
+            placeholder="Easy to use, Great support"
+          />
+        </div>
+        <div>
+          <Label htmlFor="cons">Cons (comma separated)</Label>
+          <Input
+            id="cons"
+            value={formData.cons}
+            onChange={(e) => setFormData(prev => ({ ...prev, cons: e.target.value }))}
+            placeholder="Expensive, Limited features"
+          />
+        </div>
+      </div>
+
+      <Button type="submit" disabled={isSubmitting} className="w-full">
+        {isSubmitting ? 'Submitting...' : 'Submit Review'}
+      </Button>
+    </form>
+  );
+};

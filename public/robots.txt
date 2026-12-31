@@ -34,7 +34,6 @@ Disallow: /privacy-dashboard
 # Allow specific important paths for better crawling
 Allow: /tool/
 Allow: /category/
-Allow: /compare/
 Allow: /blog/
 Allow: /about
 Allow: /tutorials

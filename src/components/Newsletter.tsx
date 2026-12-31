@@ -87,7 +87,7 @@ const Newsletter = () => {
   };
 
   return (
-    <section className="py-20 bg-background">
+    <section id="newsletter" className="py-20 bg-background">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="animate-slide-up">
           <h2 className="text-4xl md:text-5xl font-black text-foreground mb-4">

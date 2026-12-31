@@ -2,16 +2,15 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
-import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 import { exec } from 'child_process';
 import { promisify } from 'util';
 
 const execAsync = promisify(exec);
 
-// Custom plugin to generate sitemaps during build
+// Custom plugin to generate sitemaps before Vite copies public/ to dist/
 const sitemapPlugin = () => ({
   name: 'generate-sitemap',
-  async closeBundle() {
+  async buildStart() {
     console.log('🗺️  Generating sitemaps...');
     try {
       await execAsync('bun scripts/generate-sitemap.js || npx --yes tsx scripts/generate-sitemap.js');
@@ -30,7 +29,6 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mcpPlugin(),
     mode === 'development' && componentTagger(),
     mode === 'production' && sitemapPlugin(),
   ].filter(Boolean),

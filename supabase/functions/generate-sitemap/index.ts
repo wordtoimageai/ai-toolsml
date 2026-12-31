@@ -5,63 +5,82 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Tool and category data - in production, fetch from database
+// Synced with src/data/tools.ts (35 tools across 13 categories)
 const toolsData = [
   { id: 'chatgpt', title: 'ChatGPT', category: 'writing', priority: 0.9 },
-  { id: 'midjourney', title: 'Midjourney', category: 'image', priority: 0.9 },
-  { id: 'claude', title: 'Claude', category: 'writing', priority: 0.9 },
-  { id: 'dall-e', title: 'DALL-E', category: 'image', priority: 0.85 },
-  { id: 'stable-diffusion', title: 'Stable Diffusion', category: 'image', priority: 0.85 },
-  { id: 'jasper-ai', title: 'Jasper AI', category: 'writing', priority: 0.8 },
-  { id: 'copy-ai', title: 'Copy.ai', category: 'writing', priority: 0.8 },
-  { id: 'notion-ai', title: 'Notion AI', category: 'productivity', priority: 0.85 },
+  { id: 'midjourney', title: 'Midjourney', category: 'design', priority: 0.9 },
   { id: 'github-copilot', title: 'GitHub Copilot', category: 'coding', priority: 0.9 },
-  { id: 'runway-ml', title: 'Runway ML', category: 'video', priority: 0.85 },
-  { id: 'synthesia', title: 'Synthesia', category: 'video', priority: 0.8 },
-  { id: 'descript', title: 'Descript', category: 'audio', priority: 0.8 },
-  { id: 'murf-ai', title: 'Murf AI', category: 'audio', priority: 0.75 },
-  { id: 'grammarly', title: 'Grammarly', category: 'writing', priority: 0.85 },
-  { id: 'canva-ai', title: 'Canva AI', category: 'design', priority: 0.85 },
-  { id: 'figma', title: 'Figma', category: 'design', priority: 0.8 },
-  { id: 'writesonic', title: 'Writesonic', category: 'writing', priority: 0.75 },
-  { id: 'perplexity', title: 'Perplexity', category: 'research', priority: 0.85 },
-  { id: 'you-com', title: 'You.com', category: 'research', priority: 0.75 },
-  { id: 'adobe-firefly', title: 'Adobe Firefly', category: 'image', priority: 0.85 },
+  { id: 'jasper-ai', title: 'Jasper AI', category: 'marketing', priority: 0.9 },
+  { id: 'mubert', title: 'Mubert', category: 'audio', priority: 0.8 },
+  { id: 'perplexity', title: 'Perplexity', category: 'research', priority: 0.9 },
+  { id: 'claude', title: 'Claude', category: 'writing', priority: 0.9 },
+  { id: 'stable-diffusion', title: 'Stable Diffusion', category: 'design', priority: 0.9 },
+  { id: 'notion-ai', title: 'Notion AI', category: 'productivity', priority: 0.9 },
+  { id: 'otter-ai', title: 'Otter.ai', category: 'productivity', priority: 0.8 },
+  { id: 'reclaim-ai', title: 'Reclaim AI', category: 'productivity', priority: 0.8 },
+  { id: 'clickup-ai', title: 'ClickUp', category: 'productivity', priority: 0.8 },
+  { id: 'synthesia', title: 'Synthesia', category: 'video', priority: 0.9 },
+  { id: 'runway-ml', title: 'Runway ML', category: 'video', priority: 0.9 },
+  { id: 'descript', title: 'Descript', category: 'video', priority: 0.8 },
+  { id: 'elevenlabs', title: 'ElevenLabs', category: 'audio', priority: 0.9 },
+  { id: 'adobe-firefly', title: 'Adobe Firefly', category: 'design', priority: 0.9 },
+  { id: 'hubspot-email-writer', title: 'HubSpot Email Writer', category: 'marketing', priority: 0.8 },
+  { id: 'albert-ai', title: 'Albert.ai', category: 'marketing', priority: 0.8 },
+  { id: 'sprout-social', title: 'Sprout Social', category: 'social', priority: 0.8 },
+  { id: 'reply-io', title: 'Reply.io', category: 'sales', priority: 0.8 },
+  { id: 'marketmuse', title: 'MarketMuse', category: 'seo', priority: 0.8 },
+  { id: 'zapier', title: 'Zapier', category: 'automation', priority: 0.9 },
+  { id: 'wix-adi', title: 'Wix ADI', category: 'automation', priority: 0.8 },
+  { id: 'loom', title: 'Loom', category: 'productivity', priority: 0.8 },
+  { id: 'figma', title: 'Figma', category: 'design', priority: 0.9 },
+  { id: 'google-trends', title: 'Google Trends', category: 'data', priority: 0.8 },
+  { id: 'semrush-market-explorer', title: 'Semrush Market Explorer', category: 'data', priority: 0.8 },
+  { id: 'fireflies-ai', title: 'Fireflies.ai', category: 'productivity', priority: 0.8 },
+  { id: 'surfer-seo', title: 'Surfer SEO', category: 'seo', priority: 0.8 },
+  { id: 'codesignal', title: 'CodeSignal', category: 'coding', priority: 0.8 },
+  { id: 'codium-ai', title: 'CodiumAI', category: 'coding', priority: 0.8 },
+  { id: 'replit-ghostwriter', title: 'Replit Ghostwriter', category: 'coding', priority: 0.8 },
+  { id: 'deepseek', title: 'DeepSeek', category: 'coding', priority: 0.8 },
+  { id: 'arc-search', title: 'Arc Search', category: 'research', priority: 0.8 },
 ];
 
 const categories = [
-  { id: 'writing', name: 'Writing', priority: 0.9 },
-  { id: 'image', name: 'Image Generation', priority: 0.9 },
-  { id: 'video', name: 'Video', priority: 0.85 },
-  { id: 'audio', name: 'Audio', priority: 0.85 },
-  { id: 'coding', name: 'Coding', priority: 0.9 },
-  { id: 'productivity', name: 'Productivity', priority: 0.85 },
-  { id: 'design', name: 'Design', priority: 0.85 },
-  { id: 'research', name: 'Research', priority: 0.8 },
+  { id: 'writing', name: 'Writing', priority: 0.8 },
+  { id: 'design', name: 'Design', priority: 0.8 },
+  { id: 'coding', name: 'Coding', priority: 0.8 },
   { id: 'marketing', name: 'Marketing', priority: 0.8 },
-  { id: 'customer-service', name: 'Customer Service', priority: 0.75 },
+  { id: 'productivity', name: 'Productivity', priority: 0.8 },
+  { id: 'audio', name: 'Audio', priority: 0.8 },
+  { id: 'video', name: 'Video', priority: 0.8 },
+  { id: 'research', name: 'Research', priority: 0.8 },
+  { id: 'data', name: 'Data', priority: 0.8 },
+  { id: 'automation', name: 'Automation', priority: 0.8 },
+  { id: 'sales', name: 'Sales', priority: 0.8 },
+  { id: 'social', name: 'Social', priority: 0.8 },
+  { id: 'seo', name: 'SEO', priority: 0.8 },
 ];
 
 const staticPages = [
   { path: '/', priority: 1.0, changefreq: 'daily' },
+  { path: '/browse', priority: 0.9, changefreq: 'daily' },
   { path: '/blog', priority: 0.8, changefreq: 'weekly' },
-  { path: '/tutorials', priority: 0.7, changefreq: 'weekly' },
-  { path: '/about', priority: 0.6, changefreq: 'monthly' },
+  { path: '/about', priority: 0.8, changefreq: 'monthly' },
+  { path: '/other-ai-tools', priority: 0.8, changefreq: 'weekly' },
+  { path: '/tutorials', priority: 0.7, changefreq: 'monthly' },
   { path: '/submit', priority: 0.7, changefreq: 'monthly' },
-  { path: '/contact', priority: 0.5, changefreq: 'monthly' },
+  { path: '/contact', priority: 0.7, changefreq: 'monthly' },
+  { path: '/changelog', priority: 0.7, changefreq: 'weekly' },
   { path: '/api-docs', priority: 0.6, changefreq: 'monthly' },
-  { path: '/changelog', priority: 0.5, changefreq: 'weekly' },
-  { path: '/site-map', priority: 0.4, changefreq: 'monthly' },
-  { path: '/advertise', priority: 0.5, changefreq: 'monthly' },
-  { path: '/privacy', priority: 0.3, changefreq: 'yearly' },
-  { path: '/terms', priority: 0.3, changefreq: 'yearly' },
+  { path: '/advertise', priority: 0.6, changefreq: 'monthly' },
+  { path: '/privacy', priority: 0.6, changefreq: 'yearly' },
+  { path: '/terms', priority: 0.6, changefreq: 'yearly' },
+  { path: '/site-map', priority: 0.5, changefreq: 'monthly' },
 ];
 
-const popularTags = [
-  'ai-writing', 'image-generation', 'chatbot', 'code-assistant', 
-  'text-to-speech', 'video-editing', 'content-creation', 'automation',
-  'machine-learning', 'natural-language-processing', 'gpt', 'llm',
-  'generative-ai', 'productivity', 'marketing-automation', 'seo-tools'
+const blogPosts = [
+  { slug: 'future-ai-tools-2025', lastmod: '2025-01-15' },
+  { slug: 'choose-ai-writing-tool', lastmod: '2025-01-10' },
+  { slug: 'ai-design-tools-2025', lastmod: '2025-01-05' },
 ];
 
 function getLastMod(): string {
@@ -80,51 +99,51 @@ function escapeXml(str: string): string {
 function generateMainSitemap(): string {
   const lastMod = getLastMod();
   const baseUrl = 'https://toolsml.com';
-  
+
   let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 `;
 
-  // Static pages
   for (const page of staticPages) {
     xml += `  <url>
-    <loc>${baseUrl}${page.path}</loc>
+    <loc>${escapeXml(`${baseUrl}${page.path}`)}</loc>
     <lastmod>${lastMod}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priority}</priority>
+    <changefreq>${escapeXml(page.changefreq)}</changefreq>
+    <priority>${page.priority.toFixed(1)}</priority>
   </url>
 `;
   }
 
-  // Category pages
   for (const category of categories) {
     xml += `  <url>
     <loc>${baseUrl}/category/${escapeXml(category.id)}</loc>
     <lastmod>${lastMod}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>${category.priority}</priority>
+    <changefreq>daily</changefreq>
+    <priority>${category.priority.toFixed(1)}</priority>
   </url>
 `;
   }
 
-  // Tool pages
   for (const tool of toolsData) {
     xml += `  <url>
     <loc>${baseUrl}/tool/${escapeXml(tool.id)}</loc>
     <lastmod>${lastMod}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>${tool.priority}</priority>
-    <image:image>
-      <image:loc>${baseUrl}/tool-screenshots/${escapeXml(tool.id)}.jpg</image:loc>
-      <image:title>${escapeXml(tool.title)} - AI Tool Screenshot</image:title>
-    </image:image>
+    <priority>${tool.priority.toFixed(1)}</priority>
   </url>
 `;
   }
 
-  // Tag pages intentionally excluded — noindexed to preserve crawl budget.
+  for (const post of blogPosts) {
+    xml += `  <url>
+    <loc>${baseUrl}/blog/${escapeXml(post.slug)}</loc>
+    <lastmod>${escapeXml(post.lastmod)}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+`;
+  }
 
   xml += '</urlset>';
   return xml;
@@ -133,7 +152,7 @@ function generateMainSitemap(): string {
 function generateSitemapIndex(): string {
   const lastMod = getLastMod();
   const baseUrl = 'https://toolsml.com';
-  
+
   let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
@@ -144,13 +163,8 @@ function generateSitemapIndex(): string {
     <loc>${baseUrl}/sitemap-images.xml</loc>
     <lastmod>${lastMod}</lastmod>
   </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-news.xml</loc>
-    <lastmod>${lastMod}</lastmod>
-  </sitemap>
 `;
 
-  // Category-specific sitemaps
   for (const category of categories) {
     xml += `  <sitemap>
     <loc>${baseUrl}/sitemap-${escapeXml(category.id)}.xml</loc>
@@ -167,14 +181,13 @@ function generateCategorySitemap(categoryId: string): string {
   const lastMod = getLastMod();
   const baseUrl = 'https://toolsml.com';
   const categoryTools = toolsData.filter(t => t.category === categoryId);
-  
+
   let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${baseUrl}/category/${escapeXml(categoryId)}</loc>
     <lastmod>${lastMod}</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
 `;
@@ -184,7 +197,7 @@ function generateCategorySitemap(categoryId: string): string {
     <loc>${baseUrl}/tool/${escapeXml(tool.id)}</loc>
     <lastmod>${lastMod}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>${tool.priority}</priority>
+    <priority>${tool.priority.toFixed(1)}</priority>
   </url>
 `;
   }
@@ -195,37 +208,30 @@ function generateCategorySitemap(categoryId: string): string {
 
 function generateImageSitemap(): string {
   const baseUrl = 'https://toolsml.com';
-  
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-`;
-
-  for (const tool of toolsData) {
-    xml += `  <url>
-    <loc>${baseUrl}/tool/${escapeXml(tool.id)}</loc>
+  <url>
+    <loc>${baseUrl}/</loc>
     <image:image>
-      <image:loc>${baseUrl}/tool-screenshots/${escapeXml(tool.id)}.jpg</image:loc>
-      <image:title>${escapeXml(tool.title)} - AI Tool</image:title>
-      <image:caption>${escapeXml(tool.title)} interface and features screenshot</image:caption>
+      <image:loc>${baseUrl}/og-image.jpg</image:loc>
+      <image:title>ToolsML - AI Tools Directory</image:title>
+      <image:caption>Discover and compare curated AI tools</image:caption>
     </image:image>
   </url>
-`;
-  }
-
-  xml += '</urlset>';
-  return xml;
+</urlset>`;
 }
 
 function generateStats(): object {
   return {
     generated_at: new Date().toISOString(),
-    total_urls: staticPages.length + categories.length + toolsData.length + popularTags.length,
+    total_urls: staticPages.length + categories.length + toolsData.length + blogPosts.length,
     static_pages: staticPages.length,
     categories: categories.length,
     tools: toolsData.length,
-    tags: popularTags.length,
-    last_tool_added: toolsData[toolsData.length - 1]?.id || 'none'
+    blog_posts: blogPosts.length,
+    last_tool_added: toolsData[toolsData.length - 1]?.id || 'none',
   };
 }
 
@@ -251,10 +257,10 @@ serve(async (req) => {
         content = generateImageSitemap();
         break;
       case 'category':
-        if (!category) {
-          return new Response(JSON.stringify({ error: 'Category parameter required' }), {
+        if (!category || !categories.some(c => c.id === category)) {
+          return new Response(JSON.stringify({ error: 'Valid category parameter required' }), {
             status: 400,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
         }
         content = generateCategorySitemap(category);
@@ -269,20 +275,22 @@ serve(async (req) => {
         break;
     }
 
-    // Return JSON format if requested
     if (format === 'json' && type !== 'stats') {
-      return new Response(JSON.stringify({ 
-        type,
-        generated_at: new Date().toISOString(),
-        content_length: content.length,
-        xml: content 
-      }), {
-        headers: { 
-          ...corsHeaders, 
-          'Content-Type': 'application/json',
-          'Cache-Control': 'public, max-age=3600'
+      return new Response(
+        JSON.stringify({
+          type,
+          generated_at: new Date().toISOString(),
+          content_length: content.length,
+          xml: content,
+        }),
+        {
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=3600',
+          },
         }
-      });
+      );
     }
 
     return new Response(content, {
@@ -290,17 +298,19 @@ serve(async (req) => {
         ...corsHeaders,
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=3600, s-maxage=86400',
-        'X-Sitemap-Generated': new Date().toISOString()
-      }
+        'X-Sitemap-Generated': new Date().toISOString(),
+      },
     });
-
   } catch (error) {
     console.error('Sitemap generation error:', error);
-    return new Response(JSON.stringify({
-      error: 'Failed to generate sitemap'
-    }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-    });
+    return new Response(
+      JSON.stringify({
+        error: 'Failed to generate sitemap',
+      }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
   }
 });

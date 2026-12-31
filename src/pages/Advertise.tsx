@@ -182,10 +182,13 @@ const Advertise = () => {
                     </ul>
 
                     <Button 
+                      asChild
                       className={`w-full ${option.popular ? 'btn-gradient' : ''}`}
                       variant={option.popular ? 'default' : 'outline'}
                     >
-                      Get Started
+                      <Link to="/contact">
+                        Get Started
+                      </Link>
                     </Button>
                   </CardContent>
                 </Card>
@@ -227,8 +230,10 @@ const Advertise = () => {
                     Contact Our Team
                   </Link>
                 </Button>
-                <Button variant="outline">
-                  Download Media Kit
+                <Button asChild variant="outline">
+                  <Link to="/contact">
+                    Request Media Kit
+                  </Link>
                 </Button>
               </div>
             </div>
