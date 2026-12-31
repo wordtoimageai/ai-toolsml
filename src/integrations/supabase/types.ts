@@ -25,6 +25,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           affiliate_link_id?: string | null
           created_at?: string | null
@@ -74,6 +75,7 @@ export type Database = {
           tool_name: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           affiliate_url: string
           commission_rate?: number | null
@@ -110,6 +112,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_data?: Json | null
@@ -144,6 +147,7 @@ export type Database = {
           name: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -173,6 +177,7 @@ export type Database = {
           unsubscribe_reason: string | null
           unsubscribed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           email: string
           id?: string
@@ -205,6 +210,7 @@ export type Database = {
           updated_at: string | null
           vendor_company: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
@@ -248,6 +254,7 @@ export type Database = {
           tool_name: string
           tool_url: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           company: string
@@ -287,6 +294,7 @@ export type Database = {
           trigger_source: string
           urls_count: number | null
         }
+        ComputedFields: never
         Insert: {
           details?: Json | null
           id?: string
@@ -320,6 +328,7 @@ export type Database = {
           updated_at: string | null
           vendor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string | null
@@ -358,6 +367,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -385,6 +395,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           id?: string
@@ -420,6 +431,7 @@ export type Database = {
           tool_name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           affiliate_url?: string | null
           created_at?: string | null
@@ -455,6 +467,7 @@ export type Database = {
           tool_url: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
