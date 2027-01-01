@@ -1,10 +1,23 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@4";
+
+const ImageQuery = z.object({
+  type: z.enum(['tool', 'category', 'home']).default('home'),
+  id: z.string().max(100).default('').transform(value =>
+    value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')),
+  format: z.enum(['png', 'svg', 'json']).default('png'),
+});
+
+// Share one initialization across concurrent requests in this isolate.
+let wasmReady: Promise<void> | undefined;
+let fontReady: Promise<Uint8Array[]> | undefined;
+async function fetchBytes(url: string): Promise<Uint8Array> {
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error(`Image dependency failed [${response.status}]`);
+  return new Uint8Array(await response.arrayBuffer());
+}
 
 // Tool data for dynamic OG images - Comprehensive list of all AI tools
 const toolsData: Record<string, { title: string; description: string; category: string; icon: string; rating: string }> = {
@@ -179,46 +192,31 @@ function generateSVG(type: 'tool' | 'category' | 'home', id?: string): string {
 </svg>`;
 }
 
-// Convert SVG to PNG using resvg-wasm
+// Initialize WASM before rendering; edge isolates have no system fonts.
 async function svgToPng(svg: string): Promise<Uint8Array> {
+  const { Resvg, initWasm } = await import("https://esm.sh/@resvg/resvg-wasm@2.6.2");
+  wasmReady ??= fetchBytes('https://cdn.jsdelivr.net/npm/@resvg/resvg-wasm@2.6.2/index_bg.wasm')
+    .then(bytes => initWasm(bytes))
+    .catch(error => { wasmReady = undefined; throw error; });
+  fontReady ??= Promise.all([
+    fetchBytes('https://cdn.jsdelivr.net/gh/notofonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf'),
+    fetchBytes('https://cdn.jsdelivr.net/gh/notofonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Bold.ttf'),
+  ]).catch(error => { fontReady = undefined; throw error; });
+  const [, fontBuffers] = await Promise.all([wasmReady, fontReady]);
+  const renderer = new Resvg(svg.replaceAll('Arial, sans-serif', 'Noto Sans'), {
+    fitTo: { mode: 'width', value: 1200 },
+    font: { fontBuffers, defaultFontFamily: 'Noto Sans' },
+  });
   try {
-    // Use resvg-js via esm.sh for SVG to PNG conversion
-    const { Resvg } = await import("https://esm.sh/@resvg/resvg-wasm@2.6.2");
-    
-    // Initialize resvg with default options
-    const resvg = new Resvg(svg, {
-      fitTo: {
-        mode: 'width',
-        value: 1200,
-      },
-      font: {
-        loadSystemFonts: false,
-        defaultFontFamily: 'Arial',
-      },
-    });
-    
-    const pngData = resvg.render();
-    const pngBuffer = pngData.asPng();
-    
-    return pngBuffer;
-  } catch (error) {
-    console.error('resvg-wasm conversion failed, using fallback:', error);
-    // Fallback: return a simple 1x1 transparent PNG if conversion fails
-    // This ensures we always return valid PNG data
-    return new Uint8Array([
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-      0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x04, 0xB0, 0x00, 0x00, 0x02, 0x76,
-      0x08, 0x06, 0x00, 0x00, 0x00, 0x25, 0x50, 0x9E, 0x62, 0x00, 0x00, 0x00,
-      0x01, 0x73, 0x52, 0x47, 0x42, 0x00, 0xAE, 0xCE, 0x1C, 0xE9, 0x00, 0x00,
-      0x00, 0x04, 0x67, 0x41, 0x4D, 0x41, 0x00, 0x00, 0xB1, 0x8F, 0x0B, 0xFC,
-      0x61, 0x05, 0x00, 0x00, 0x00, 0x09, 0x70, 0x48, 0x59, 0x73, 0x00, 0x00,
-      0x0E, 0xC4, 0x00, 0x00, 0x0E, 0xC4, 0x01, 0x95, 0x2B, 0x0E, 0x1B, 0x00,
-      0x00, 0x00, 0x1D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0xED, 0xC1, 0x01,
-      0x0D, 0x00, 0x00, 0x00, 0xC2, 0xA0, 0xF7, 0x4F, 0x6D, 0x0E, 0x37, 0xA0,
-      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xBE, 0x0D, 0x21, 0x00,
-      0x00, 0x01, 0x9A, 0x60, 0xE1, 0xD5, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
-      0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
-    ]);
+    const image = renderer.render();
+    try {
+      // Copy before freeing the WASM allocation.
+      return new Uint8Array(image.asPng());
+    } finally {
+      image.free();
+    }
+  } finally {
+    renderer.free();
   }
 }
 
@@ -229,13 +227,15 @@ serve(async (req) => {
 
   try {
     const url = new URL(req.url);
-    const type = url.searchParams.get('type') || 'home';
-    const id = url.searchParams.get('id') || '';
-    const format = url.searchParams.get('format') || 'png'; // Default to PNG now
-
-    console.log(`Generating OG image: type=${type}, id=${id}, format=${format}`);
-
-    const svg = generateSVG(type as 'tool' | 'category' | 'home', id);
+    const parsed = ImageQuery.safeParse(Object.fromEntries(url.searchParams));
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: 'Invalid image parameters' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+    const { type, id, format } = parsed.data;
+    const svg = generateSVG(type, id);
 
     if (format === 'json') {
       return new Response(JSON.stringify({
@@ -257,7 +257,7 @@ serve(async (req) => {
         headers: {
           ...corsHeaders,
           'Content-Type': 'image/svg+xml',
-          'Cache-Control': 'public, max-age=604800, immutable',
+          'Cache-Control': 'public, max-age=3600, s-maxage=86400',
         },
       });
     }
@@ -269,7 +269,7 @@ serve(async (req) => {
       headers: {
         ...corsHeaders,
         'Content-Type': 'image/png',
-        'Cache-Control': 'public, max-age=604800, immutable',
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400',
       },
     });
   } catch (error) {
@@ -278,7 +278,7 @@ serve(async (req) => {
       JSON.stringify({ error: 'Failed to generate OG image' }),
       {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
       }
     );
   }
