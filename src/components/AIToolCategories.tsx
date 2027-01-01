@@ -4,91 +4,95 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
+import { tools } from "@/data/tools";
 
 const AIToolCategories = () => {
+  const countByCategory = (slug: string) =>
+    tools.filter(t => t.category.toLowerCase() === slug).length;
+
   const popularCategories = [
     {
       icon: Sparkles,
       name: "AI Writing & Content",
       description: "Generate high-quality content, blog posts, articles, and marketing copy with advanced AI writing assistants powered by GPT-4 and Claude.",
-      toolCount: 150,
+      toolCount: countByCategory("writing"),
       slug: "writing"
     },
     {
       icon: Image,
-      name: "AI Image Generation",
-      description: "Create stunning visuals, artwork, and designs using Stable Diffusion, Midjourney, and DALL-E based image generation tools.",
-      toolCount: 120,
-      slug: "image-generation"
+      name: "AI Image & Design",
+      description: "Create stunning visuals, artwork, and UI designs using Midjourney, Stable Diffusion, Adobe Firefly, and collaborative design tools.",
+      toolCount: countByCategory("design"),
+      slug: "design"
     },
     {
       icon: Video,
       name: "Video Editing & Production",
       description: "Edit, enhance, and create professional videos with AI-powered tools for cutting, effects, subtitles, and automated video generation.",
-      toolCount: 85,
+      toolCount: countByCategory("video"),
       slug: "video"
     },
     {
       icon: Code,
       name: "Developer Tools & Coding",
       description: "Accelerate development with AI code assistants, debugging tools, documentation generators, and automated testing solutions.",
-      toolCount: 95,
-      slug: "developer-tools"
+      toolCount: countByCategory("coding"),
+      slug: "coding"
     },
     {
       icon: MessageSquare,
-      name: "Chatbots & Conversational AI",
-      description: "Build intelligent chatbots, virtual assistants, and customer support solutions with natural language processing capabilities.",
-      toolCount: 75,
-      slug: "chatbots"
+      name: "Workflow Automation",
+      description: "Automate repetitive tasks, connect apps, and build intelligent workflows without writing complex integration scripts.",
+      toolCount: countByCategory("automation"),
+      slug: "automation"
     },
     {
       icon: Brain,
-      name: "Machine Learning & AI Models",
-      description: "Train, deploy, and manage machine learning models with platforms offering pre-built models and custom training capabilities.",
-      toolCount: 60,
-      slug: "machine-learning"
+      name: "Data & Analytics",
+      description: "Analyze datasets, track trends, and uncover competitive market insights with AI-powered analytics platforms.",
+      toolCount: countByCategory("data"),
+      slug: "data"
     },
     {
       icon: Music,
       name: "Audio & Music Generation",
       description: "Create music, sound effects, voiceovers, and podcasts with AI audio synthesis and voice cloning technologies.",
-      toolCount: 45,
+      toolCount: countByCategory("audio"),
       slug: "audio"
     },
     {
       icon: Briefcase,
       name: "Business & Productivity",
-      description: "Streamline operations, automate workflows, analyze data, and boost productivity with AI-powered business intelligence tools.",
-      toolCount: 110,
+      description: "Streamline operations, automate meeting notes, and boost productivity with AI-powered workspace and scheduling tools.",
+      toolCount: countByCategory("productivity"),
       slug: "productivity"
     },
     {
       icon: Palette,
-      name: "Design & Creative Tools",
-      description: "Design logos, graphics, presentations, and UI/UX elements with AI design assistants and creative automation platforms.",
-      toolCount: 70,
-      slug: "design"
+      name: "SEO & Content Strategy",
+      description: "Optimize content for search engines, research keywords, and improve organic rankings with AI SEO tools.",
+      toolCount: countByCategory("seo"),
+      slug: "seo"
     },
     {
       icon: TrendingUp,
-      name: "Marketing & SEO",
-      description: "Optimize campaigns, analyze competitors, generate ad copy, and improve search rankings with AI marketing automation tools.",
-      toolCount: 80,
+      name: "Marketing",
+      description: "Optimize campaigns, personalize email copy, and improve conversion rates with AI marketing automation tools.",
+      toolCount: countByCategory("marketing"),
       slug: "marketing"
     },
     {
       icon: FileText,
-      name: "Document Processing",
-      description: "Extract data, summarize documents, translate text, and automate document workflows with intelligent OCR and NLP tools.",
-      toolCount: 55,
-      slug: "document-processing"
+      name: "Sales & Outreach",
+      description: "Analyze sales calls, personalize outreach sequences, and close deals faster with AI sales intelligence.",
+      toolCount: countByCategory("sales"),
+      slug: "sales"
     },
     {
       icon: Search,
-      name: "Research & Data Analysis",
-      description: "Analyze datasets, generate insights, create visualizations, and conduct research with AI-powered analytics platforms.",
-      toolCount: 65,
+      name: "Research & Search",
+      description: "Synthesize information, verify sources with citations, and conduct faster research with AI search engines.",
+      toolCount: countByCategory("research"),
       slug: "research"
     }
   ];
@@ -143,7 +147,7 @@ const AIToolCategories = () => {
             Can't find what you're looking for? We're constantly adding new categories and tools.
           </p>
           <Link 
-            to="/categories" 
+            to="/browse" 
             className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-semibold transition-colors"
           >
             View All Categories

@@ -63,18 +63,7 @@ const OrganizationSchema = () => {
       "AI Design Tools",
       "AI Marketing Tools",
       "AI Analytics"
-    ],
-    "award": [
-      "Best AI Tools Directory 2024",
-      "Top Tech Resource Platform"
-    ],
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "reviewCount": "2500",
-      "bestRating": "5",
-      "worstRating": "1"
-    }
+    ]
   };
 
   const websiteSchema = {
@@ -95,7 +84,7 @@ const OrganizationSchema = () => {
         "@type": "SearchAction",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": "https://toolsml.com/?search={search_term_string}"
+          "urlTemplate": "https://toolsml.com/browse?q={search_term_string}"
         },
         "query-input": "required name=search_term_string"
       }
@@ -125,7 +114,7 @@ const OrganizationSchema = () => {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://toolsml.com"
+        "item": "https://toolsml.com/"
       }
     ]
   };

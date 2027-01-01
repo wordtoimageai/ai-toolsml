@@ -1,195 +1,197 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
+const Y = new Date().getFullYear();
+
 // Bot user agents to detect crawlers
 const BOT_USER_AGENTS = [
-  'googlebot', 'bingbot', 'slurp', 'duckduckbot', 'baiduspider', 
-  'yandexbot', 'facebookexternalhit', 'twitterbot', 'linkedinbot', 
+  'googlebot', 'bingbot', 'slurp', 'duckduckbot', 'baiduspider',
+  'yandexbot', 'facebookexternalhit', 'twitterbot', 'linkedinbot',
   'discordbot', 'telegrambot', 'whatsapp', 'slackbot', 'applebot',
-  'pinterest', 'redditbot', 'semrushbot', 'ahrefsbot', 'mj12bot', 
+  'pinterest', 'redditbot', 'semrushbot', 'ahrefsbot', 'mj12bot',
   'petalbot', 'screaming frog', 'dotbot', 'rogerbot'
 ];
 
-// Complete tool metadata for all tools - synced from src/data/tools.ts
+// Synced with src/data/tools.ts (exact 35 tools across 13 categories)
 const toolsMetadata: Record<string, { title: string; description: string; category: string; rating: string; company: string; website: string }> = {
-  // Writing & Content Tools
-  'chatgpt': { title: 'ChatGPT', description: 'Advanced conversational AI for writing, coding, analysis, and creative tasks by OpenAI.', category: 'Writing', rating: '4.8', company: 'OpenAI', website: 'https://chat.openai.com' },
-  'claude': { title: 'Claude', description: 'Anthropic AI assistant for helpful, harmless conversations and analysis.', category: 'Writing', rating: '4.6', company: 'Anthropic', website: 'https://claude.ai' },
-  'jasper-ai': { title: 'Jasper AI', description: 'AI marketing copywriting platform for high-converting business content.', category: 'Marketing', rating: '4.5', company: 'Jasper AI', website: 'https://jasper.ai' },
-  'copy-ai': { title: 'Copy.ai', description: 'AI copywriting tool for marketing content and social media.', category: 'Writing', rating: '4.4', company: 'Copy.ai', website: 'https://copy.ai' },
-  'grammarly': { title: 'Grammarly', description: 'AI-powered writing assistant for grammar and style improvement.', category: 'Writing', rating: '4.7', company: 'Grammarly', website: 'https://grammarly.com' },
-  'writesonic': { title: 'Writesonic', description: 'AI content writer for articles, ads, and marketing copy.', category: 'Writing', rating: '4.3', company: 'Writesonic', website: 'https://writesonic.com' },
-  
-  // Design & Creative Tools
-  'midjourney': { title: 'Midjourney', description: 'Create stunning AI-generated images from text prompts with unique artistic styles.', category: 'Design', rating: '4.7', company: 'Midjourney Inc.', website: 'https://midjourney.com' },
-  'stable-diffusion': { title: 'Stable Diffusion', description: 'Open-source text-to-image AI for creating detailed art and images.', category: 'Design', rating: '4.5', company: 'Stability AI', website: 'https://stability.ai' },
-  'dalle': { title: 'DALL-E', description: 'OpenAI image generator creating art from text descriptions.', category: 'Design', rating: '4.6', company: 'OpenAI', website: 'https://openai.com/dall-e-3' },
-  'dalle-3': { title: 'DALL-E 3', description: 'Latest OpenAI image generator with enhanced quality.', category: 'Design', rating: '4.6', company: 'OpenAI', website: 'https://openai.com/dall-e-3' },
-  'adobe-firefly': { title: 'Adobe Firefly', description: 'Adobe generative AI for images, text effects, and creative content.', category: 'Design', rating: '4.4', company: 'Adobe', website: 'https://firefly.adobe.com' },
-  'figma': { title: 'Figma', description: 'Collaborative design tool with AI features for prototyping.', category: 'Design', rating: '4.7', company: 'Figma', website: 'https://figma.com' },
-  'canva': { title: 'Canva', description: 'Design platform with AI-powered creative tools.', category: 'Design', rating: '4.7', company: 'Canva', website: 'https://canva.com' },
-  'canva-ai': { title: 'Canva AI', description: 'Design platform with AI-powered creative tools and templates.', category: 'Design', rating: '4.7', company: 'Canva', website: 'https://canva.com' },
-  'leonardo-ai': { title: 'Leonardo AI', description: 'AI art generator for game assets and creative imagery.', category: 'Design', rating: '4.5', company: 'Leonardo.Ai', website: 'https://leonardo.ai' },
-  
-  // Coding & Development Tools
-  'github-copilot': { title: 'GitHub Copilot', description: 'AI pair programmer that helps write code faster with intelligent suggestions.', category: 'Coding', rating: '4.6', company: 'GitHub/Microsoft', website: 'https://github.com/features/copilot' },
-  'cursor': { title: 'Cursor', description: 'AI-first code editor with intelligent coding assistance.', category: 'Coding', rating: '4.7', company: 'Cursor', website: 'https://cursor.sh' },
-  'replit-ghostwriter': { title: 'Replit Ghostwriter', description: 'AI coding assistant integrated into Replit IDE.', category: 'Coding', rating: '4.3', company: 'Replit', website: 'https://replit.com' },
-  'deepseek': { title: 'DeepSeek', description: 'Advanced AI model for code generation and complex reasoning.', category: 'Coding', rating: '4.5', company: 'DeepSeek', website: 'https://deepseek.com' },
+  // Writing
+  'chatgpt': { title: 'ChatGPT', description: 'Advanced conversational AI that can help with writing, coding, analysis, and creative tasks. Used by 200M+ users weekly.', category: 'Writing', rating: '4.8', company: 'OpenAI', website: 'https://chat.openai.com' },
+  'claude': { title: 'Claude', description: 'Advanced AI assistant by Anthropic with industry-leading 200K context window. Best for long documents, analysis, and safe AI.', category: 'Writing', rating: '4.6', company: 'Anthropic', website: 'https://claude.ai' },
+
+  // Design
+  'midjourney': { title: 'Midjourney', description: 'Create stunning, photorealistic and artistic images from text descriptions. The gold standard for AI image generation quality.', category: 'Design', rating: '4.7', company: 'Midjourney Inc.', website: 'https://midjourney.com' },
+  'stable-diffusion': { title: 'Stable Diffusion', description: 'Open-source AI image generator with incredible flexibility and customization options.', category: 'Design', rating: '4.5', company: 'Stability AI', website: 'https://stability.ai' },
+  'adobe-firefly': { title: 'Adobe Firefly', description: 'Generative AI for creative assets integrated with Adobe Creative Cloud.', category: 'Design', rating: '4.4', company: 'Adobe', website: 'https://firefly.adobe.com' },
+  'figma': { title: 'Figma', description: 'The #1 collaborative design platform used by 4M+ designers. Browser-based UI/UX design, prototyping, and dev handoff.', category: 'Design', rating: '4.7', company: 'Figma', website: 'https://figma.com' },
+
+  // Coding
+  'github-copilot': { title: 'GitHub Copilot', description: 'AI-powered code completion and chat that helps developers write better code 55% faster. Used by 1.8M+ developers.', category: 'Coding', rating: '4.6', company: 'GitHub/Microsoft', website: 'https://github.com/features/copilot' },
+  'replit-ghostwriter': { title: 'Replit Ghostwriter', description: 'AI coding assistant integrated with cloud-based development environment.', category: 'Coding', rating: '4.3', company: 'Replit', website: 'https://replit.com' },
+  'deepseek': { title: 'DeepSeek', description: 'Open-weight AI model for developers building custom AI applications.', category: 'Coding', rating: '4.5', company: 'DeepSeek', website: 'https://deepseek.com' },
   'codesignal': { title: 'CodeSignal', description: 'AI-powered technical assessment and developer skill evaluation platform.', category: 'Coding', rating: '4.2', company: 'CodeSignal', website: 'https://codesignal.com' },
   'codium-ai': { title: 'CodiumAI', description: 'AI-powered code integrity and test generation for developers.', category: 'Coding', rating: '4.1', company: 'CodiumAI', website: 'https://codium.ai' },
-  
-  // Productivity Tools
-  'notion-ai': { title: 'Notion AI', description: 'AI writing assistant integrated into Notion for drafting and editing.', category: 'Productivity', rating: '4.6', company: 'Notion Labs', website: 'https://notion.so' },
-  'otter-ai': { title: 'Otter.ai', description: 'AI meeting assistant for transcription and note-taking.', category: 'Productivity', rating: '4.5', company: 'Otter.ai', website: 'https://otter.ai' },
-  'reclaim-ai': { title: 'Reclaim AI', description: 'Automated scheduling and calendar management for deep work.', category: 'Productivity', rating: '4.4', company: 'Reclaim.ai', website: 'https://reclaim.ai' },
-  'clickup-ai': { title: 'ClickUp', description: 'All-in-one project management with AI-powered automation.', category: 'Productivity', rating: '4.3', company: 'ClickUp', website: 'https://clickup.com' },
-  'beautiful-ai': { title: 'Beautiful.ai', description: 'AI-powered presentation maker with smart design.', category: 'Productivity', rating: '4.5', company: 'Beautiful.ai', website: 'https://beautiful.ai' },
+
+  // Productivity
+  'notion-ai': { title: 'Notion AI', description: 'AI-powered workspace for notes, docs, and project management. Used by 30M+ users at startups and enterprises.', category: 'Productivity', rating: '4.6', company: 'Notion Labs', website: 'https://notion.so' },
+  'otter-ai': { title: 'Otter.ai', description: 'AI-powered meeting transcription and note-taking with real-time collaboration features.', category: 'Productivity', rating: '4.5', company: 'Otter.ai', website: 'https://otter.ai' },
+  'reclaim-ai': { title: 'Reclaim AI', description: 'Automated scheduling and calendar management that protects your time for deep work.', category: 'Productivity', rating: '4.4', company: 'Reclaim.ai', website: 'https://reclaim.ai' },
+  'clickup-ai': { title: 'ClickUp', description: 'All-in-one project management platform with AI-powered task automation and insights.', category: 'Productivity', rating: '4.3', company: 'ClickUp', website: 'https://clickup.com' },
   'loom': { title: 'Loom', description: 'AI-enhanced screen recording and video messaging for async communication.', category: 'Productivity', rating: '4.6', company: 'Loom', website: 'https://loom.com' },
   'fireflies-ai': { title: 'Fireflies.ai', description: 'AI meeting assistant for transcription, analysis, and conversation intelligence.', category: 'Productivity', rating: '4.3', company: 'Fireflies.ai', website: 'https://fireflies.ai' },
-  
-  // Video Tools
-  'synthesia': { title: 'Synthesia', description: 'Create AI-generated videos with virtual presenters from text.', category: 'Video', rating: '4.5', company: 'Synthesia', website: 'https://synthesia.io' },
-  'runway-ml': { title: 'Runway ML', description: 'Creative AI toolkit for video editing and multimodal AI tools.', category: 'Video', rating: '4.6', company: 'Runway AI', website: 'https://runwayml.com' },
-  'descript': { title: 'Descript', description: 'AI-powered audio and video editing with text-based editing.', category: 'Video', rating: '4.7', company: 'Descript', website: 'https://descript.com' },
-  'luma-ai': { title: 'Luma AI', description: '3D capture and generation using neural radiance fields.', category: 'Video', rating: '4.4', company: 'Luma AI', website: 'https://lumalabs.ai' },
-  
-  // Audio Tools
-  'elevenlabs': { title: 'ElevenLabs', description: 'AI voice generator for natural speech synthesis and voice cloning.', category: 'Audio', rating: '4.8', company: 'ElevenLabs', website: 'https://elevenlabs.io' },
-  'murf-ai': { title: 'Murf AI', description: 'Professional AI voiceover generator for content creators.', category: 'Audio', rating: '4.4', company: 'Murf AI', website: 'https://murf.ai' },
-  'mubert': { title: 'Mubert', description: 'Generate royalty-free music and soundtracks using AI.', category: 'Audio', rating: '4.3', company: 'Mubert', website: 'https://mubert.com' },
-  
-  // Research Tools
-  'perplexity': { title: 'Perplexity', description: 'AI-powered search engine with accurate, cited answers in real-time.', category: 'Research', rating: '4.6', company: 'Perplexity AI', website: 'https://perplexity.ai' },
-  'arc-search': { title: 'Arc Search', description: 'Mobile AI search engine with intelligent browsing features.', category: 'Research', rating: '4.5', company: 'The Browser Company', website: 'https://arc.net' },
-  
-  // Data & Analytics Tools
+
+  // Video
+  'synthesia': { title: 'Synthesia', description: 'Create professional AI avatar videos in 140+ languages without cameras or studios.', category: 'Video', rating: '4.5', company: 'Synthesia', website: 'https://synthesia.io' },
+  'runway-ml': { title: 'Runway ML', description: 'Leading AI video generation and editing platform. Create and edit professional videos with Gen-3 Alpha text-to-video.', category: 'Video', rating: '4.6', company: 'Runway AI', website: 'https://runwayml.com' },
+  'descript': { title: 'Descript', description: 'Edit video and audio by editing text — the simplest way to create podcasts, videos, and social clips.', category: 'Video', rating: '4.7', company: 'Descript', website: 'https://descript.com' },
+
+  // Audio
+  'elevenlabs': { title: 'ElevenLabs', description: 'Industry-leading AI voice generation and cloning with 300+ ultra-realistic voices in 32 languages.', category: 'Audio', rating: '4.8', company: 'ElevenLabs', website: 'https://elevenlabs.io' },
+  'mubert': { title: 'Mubert', description: 'Generate royalty-free music and soundtracks using AI for any project or mood.', category: 'Audio', rating: '4.3', company: 'Mubert', website: 'https://mubert.com' },
+
+  // Research
+  'perplexity': { title: 'Perplexity', description: 'AI-powered research assistant that provides accurate answers with source citations.', category: 'Research', rating: '4.6', company: 'Perplexity AI', website: 'https://perplexity.ai' },
+  'arc-search': { title: 'Arc Search', description: 'Mobile-focused AI search engine with intelligent browsing features.', category: 'Research', rating: '4.5', company: 'The Browser Company', website: 'https://arc.net' },
+
+  // Data
   'google-trends': { title: 'Google Trends', description: 'Analyze real-time search data trends and market insights.', category: 'Data', rating: '4.4', company: 'Google', website: 'https://trends.google.com' },
   'semrush-market-explorer': { title: 'Semrush Market Explorer', description: 'Comprehensive market research and competitor analysis platform.', category: 'Data', rating: '4.5', company: 'Semrush', website: 'https://semrush.com' },
-  
-  // Marketing Tools
+
+  // Marketing
+  'jasper-ai': { title: 'Jasper AI', description: 'AI-powered marketing copywriting platform trusted by 100,000+ brands. Create blog posts, ads, and social copy 10x faster.', category: 'Marketing', rating: '4.5', company: 'Jasper AI', website: 'https://jasper.ai' },
   'hubspot-email-writer': { title: 'HubSpot Email Writer', description: 'AI-powered email copywriting integrated with CRM and marketing automation.', category: 'Marketing', rating: '4.3', company: 'HubSpot', website: 'https://hubspot.com' },
   'albert-ai': { title: 'Albert.ai', description: 'Self-optimizing digital advertising platform that autonomously manages ad campaigns.', category: 'Marketing', rating: '4.6', company: 'Albert Technologies', website: 'https://albert.ai' },
-  
-  // Social Media Tools
+
+  // Social
   'sprout-social': { title: 'Sprout Social', description: 'AI-powered social media management with sentiment analysis and optimization.', category: 'Social', rating: '4.4', company: 'Sprout Social', website: 'https://sproutsocial.com' },
-  
-  // Sales Tools
-  'hubspot-ai': { title: 'HubSpot AI', description: 'CRM with AI-powered sales and marketing automation.', category: 'Sales', rating: '4.3', company: 'HubSpot', website: 'https://hubspot.com' },
-  'gong': { title: 'Gong', description: 'Revenue AI platform for sales call analysis and insights.', category: 'Sales', rating: '4.6', company: 'Gong', website: 'https://gong.io' },
+
+  // Sales
   'reply-io': { title: 'Reply.io', description: 'AI-powered sales outreach automation with personalized email sequences.', category: 'Sales', rating: '4.2', company: 'Reply', website: 'https://reply.io' },
-  
-  // SEO Tools
-  'surfer-seo': { title: 'Surfer SEO', description: 'AI SEO tool for content optimization and keyword research.', category: 'SEO', rating: '4.6', company: 'Surfer', website: 'https://surferseo.com' },
-  'semrush': { title: 'Semrush', description: 'All-in-one SEO and digital marketing platform with AI features.', category: 'SEO', rating: '4.5', company: 'Semrush', website: 'https://semrush.com' },
+
+  // SEO
+  'surfer-seo': { title: 'Surfer SEO', description: 'Data-driven content optimization with real-time SEO scoring.', category: 'SEO', rating: '4.6', company: 'Surfer', website: 'https://surferseo.com' },
   'marketmuse': { title: 'MarketMuse', description: 'AI-powered content strategy and SEO optimization platform.', category: 'SEO', rating: '4.3', company: 'MarketMuse', website: 'https://marketmuse.com' },
-  
-  // Automation Tools
-  'zapier': { title: 'Zapier', description: 'Automation platform connecting apps with AI-powered workflows.', category: 'Automation', rating: '4.5', company: 'Zapier', website: 'https://zapier.com' },
-  'wix-adi': { title: 'Wix ADI', description: 'AI-powered website builder that creates custom sites based on your needs.', category: 'Automation', rating: '4.2', company: 'Wix.com', website: 'https://wix.com' }
+
+  // Automation
+  'zapier': { title: 'Zapier', description: 'Connect and automate workflows between 7000+ apps without coding.', category: 'Automation', rating: '4.5', company: 'Zapier', website: 'https://zapier.com' },
+  'wix-adi': { title: 'Wix ADI', description: 'AI-powered website builder that creates custom sites based on your needs.', category: 'Automation', rating: '4.2', company: 'Wix.com', website: 'https://wix.com' },
 };
 
-// Page metadata for static pages
+const blogPosts: Record<string, { title: string; description: string }> = {
+  'future-ai-tools-2025': {
+    title: 'Future of AI Tools in 2025: Trends and Predictions',
+    description: 'Explore the key AI tool trends shaping workflows, productivity, and creative work.',
+  },
+  'choose-ai-writing-tool': {
+    title: 'How to Choose the Best AI Writing Tool for Your Needs',
+    description: 'Compare AI writing assistants by quality, features, pricing, and workflow fit.',
+  },
+  'ai-design-tools-2025': {
+    title: 'Top AI Design Tools Compared: Complete Guide',
+    description: 'A practical guide comparing leading AI image generation and design platforms.',
+  },
+};
+
 const pageMetadata: Record<string, { title: string; description: string; h1: string }> = {
   '/': {
-    title: 'ToolsML - Discover Best AI Tools 2025 | 1000+ Curated Solutions',
-    description: 'Find perfect AI tools from 1000+ options across 200+ categories. Compare features, pricing, and reviews. Human-curated directory updated weekly.',
-    h1: 'Find the Perfect AI Tool for Every Task'
+    title: `ToolsML - Discover Curated AI Tools ${Y}`,
+    description: 'Find the right AI tool from our curated directory across 13 categories. Compare features, pricing, and reviews.',
+    h1: 'Find the Perfect AI Tool for Every Task',
   },
   '/browse': {
-    title: 'Browse All AI Tools - Complete Directory | ToolsML',
-    description: 'Explore our complete directory of 1000+ AI tools. Filter by category, pricing, and features with detailed reviews.',
-    h1: 'Browse All AI Tools'
+    title: 'Browse Curated AI Tools by Category | ToolsML',
+    description: 'Explore our complete directory of curated AI tools. Filter by category, pricing, and features with detailed reviews.',
+    h1: 'Browse All AI Tools',
   },
   '/about': {
     title: 'About ToolsML - AI Tool Discovery Platform',
-    description: 'Learn about ToolsML, the leading platform for discovering and comparing AI tools trusted by 50K+ users.',
-    h1: 'About ToolsML'
+    description: 'Learn about ToolsML, the platform for discovering and comparing curated AI tools.',
+    h1: 'About ToolsML',
   },
   '/blog': {
-    title: 'AI Tools Blog - Latest Insights & Reviews | ToolsML',
-    description: 'Stay updated with the latest AI tools, trends, and expert reviews. Free AI learning resources.',
-    h1: 'AI Tools Blog'
+    title: `AI Tools Blog - Latest Insights & Reviews ${Y} | ToolsML`,
+    description: 'Stay updated with the latest AI tools, trends, and expert reviews.',
+    h1: 'AI Tools Blog',
+  },
+  '/other-ai-tools': {
+    title: `Other AI Tools ${Y} — Hidden Gems Beyond ChatGPT & Midjourney | ToolsML`,
+    description: 'Discover lesser-known AI tools for automation, data analysis, sales, social media, SEO, audio, and research.',
+    h1: `Other AI Tools You Should Know in ${Y}`,
   },
   '/contact': {
     title: 'Contact ToolsML - Get in Touch',
     description: 'Have questions? Contact ToolsML team for support, partnerships, or tool submissions.',
-    h1: 'Contact Us'
+    h1: 'Contact Us',
   },
   '/submit': {
     title: 'Submit Your AI Tool - Get Listed on ToolsML',
-    description: 'Submit your AI tool to ToolsML directory. Reach thousands of users searching for AI solutions.',
-    h1: 'Submit Your AI Tool'
+    description: 'Submit your AI tool to ToolsML directory.',
+    h1: 'Submit Your AI Tool',
   },
   '/privacy': {
     title: 'Privacy Policy - ToolsML',
     description: 'Learn how ToolsML protects your privacy and handles personal information.',
-    h1: 'Privacy Policy'
+    h1: 'Privacy Policy',
   },
   '/terms': {
     title: 'Terms of Service - ToolsML',
     description: 'Read ToolsML terms of service and user agreement.',
-    h1: 'Terms of Service'
+    h1: 'Terms of Service',
   },
   '/advertise': {
     title: 'Advertise on ToolsML - Reach AI Tool Buyers',
     description: 'Advertise your AI tool on ToolsML and reach engaged users searching for AI solutions.',
-    h1: 'Advertise with ToolsML'
+    h1: 'Advertise with ToolsML',
   },
   '/tutorials': {
     title: 'AI Tools Tutorials - Learn How to Use AI | ToolsML',
-    description: 'Step-by-step tutorials on how to use AI tools effectively. From beginner to advanced.',
-    h1: 'AI Tools Tutorials'
-  },
-  '/compare': {
-    title: 'Compare AI Tools Side by Side | ToolsML',
-    description: 'Compare AI tools features, pricing, and reviews to make informed decisions.',
-    h1: 'Compare AI Tools'
-  },
-  '/favorites': {
-    title: 'My Favorite AI Tools | ToolsML',
-    description: 'Your curated collection of favorite AI tools for easy access.',
-    h1: 'My Favorite AI Tools'
+    description: 'Step-by-step tutorials on how to use AI tools effectively.',
+    h1: 'AI Tools Tutorials',
   },
   '/changelog': {
-    title: 'Changelog - ToolsML Updates',
+    title: `Changelog - ToolsML Updates ${Y}`,
     description: 'Stay updated with the latest ToolsML features and improvements.',
-    h1: 'Changelog'
+    h1: 'Changelog',
   },
   '/api-docs': {
     title: 'API Documentation | ToolsML',
     description: 'Integrate ToolsML data into your applications with our API.',
-    h1: 'API Documentation'
+    h1: 'API Documentation',
   },
   '/site-map': {
     title: 'Site Map | ToolsML',
     description: 'Navigate all pages and tools on ToolsML with our complete site map.',
-    h1: 'Site Map'
-  }
+    h1: 'Site Map',
+  },
 };
 
-// Category metadata
+const NOINDEX_EXACT = new Set([
+  '/auth',
+  '/favorites',
+  '/unsubscribe',
+  '/compare',
+  '/comparison',
+  '/privacy-dashboard',
+  '/vendor-dashboard',
+]);
+
 const categories = ['writing', 'design', 'coding', 'marketing', 'productivity', 'audio', 'video', 'research', 'data', 'automation', 'sales', 'social', 'seo'];
 const categoryDescriptions: Record<string, string> = {
-  'writing': 'Discover the best AI writing tools for content creation, copywriting, and editing. Compare ChatGPT, Claude, Jasper AI, Grammarly and more.',
-  'design': 'Find top AI design tools for image generation, graphic design, and creative work. Compare Midjourney, DALL-E, Stable Diffusion, Canva AI.',
-  'coding': 'Explore AI coding assistants for faster development and code generation. GitHub Copilot, Cursor, Replit Ghostwriter reviews.',
-  'marketing': 'Discover AI marketing tools for content, ads, SEO, and automation. Jasper AI, Copy.ai, HubSpot AI comparisons.',
-  'productivity': 'Find AI productivity tools for task management, meetings, and automation. Notion AI, Otter.ai, ClickUp reviews.',
-  'audio': 'Explore AI audio tools for voice generation, music creation, and podcast editing. ElevenLabs, Mubert, Murf AI comparisons.',
-  'video': 'Discover AI video tools for editing, generation, and enhancement. Synthesia, Runway ML, Descript reviews.',
-  'research': 'Find AI research tools for academic work and data analysis. Perplexity, Arc Search, Google Trends reviews.',
-  'data': 'Explore AI data tools for analytics, visualization, and market research. Semrush, Google Trends comparisons.',
-  'automation': 'Discover AI automation tools for workflows and processes. Zapier, Wix ADI, Make reviews.',
-  'sales': 'Find AI sales tools for outreach, CRM, and call analysis. Reply.io, Gong, HubSpot AI comparisons.',
-  'social': 'Explore AI social media tools for content and management. Sprout Social, Buffer AI reviews.',
-  'seo': 'Discover AI SEO tools for keyword research and optimization. Surfer SEO, MarketMuse, Semrush reviews.'
+  'writing': 'Discover AI writing tools for content creation, copywriting, and editing. Compare ChatGPT and Claude.',
+  'design': 'Find AI design tools for image generation, graphic design, and prototyping. Compare Midjourney, Stable Diffusion, Adobe Firefly, and Figma.',
+  'coding': 'Explore AI coding assistants and development tools including GitHub Copilot, Replit Ghostwriter, DeepSeek, CodeSignal, and CodiumAI.',
+  'marketing': 'Discover AI marketing tools for copywriting, email, and advertising including Jasper AI, HubSpot Email Writer, and Albert.ai.',
+  'productivity': 'Find AI productivity tools for notes, meetings, and scheduling including Notion AI, Otter.ai, Reclaim AI, ClickUp, Loom, and Fireflies.ai.',
+  'audio': 'Explore AI audio tools for voice generation and music creation including ElevenLabs and Mubert.',
+  'video': 'Discover AI video tools for avatars, generation, and editing including Synthesia, Runway ML, and Descript.',
+  'research': 'Find AI research tools for cited search and discovery including Perplexity and Arc Search.',
+  'data': 'Explore AI data tools for market research and search trends including Google Trends and Semrush Market Explorer.',
+  'automation': 'Discover AI automation tools for workflows and website building including Zapier and Wix ADI.',
+  'sales': 'Find AI sales outreach tools including Reply.io.',
+  'social': 'Explore AI social media management tools including Sprout Social.',
+  'seo': 'Discover AI SEO optimization tools including Surfer SEO and MarketMuse.',
 };
 
-// Popular tags
-const tags = ['free', 'writing', 'image-generation', 'coding', 'chatbot', 'productivity', 'marketing', 'video', 'audio', 'research', 'conversation', 'art', 'subscription', 'paid', 'text-to-speech'];
-
 function escapeHtml(str: string): string {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function isBot(userAgent: string | undefined): boolean {
@@ -198,145 +200,213 @@ function isBot(userAgent: string | undefined): boolean {
   return BOT_USER_AGENTS.some(bot => ua.includes(bot));
 }
 
-function getMetadata(path: string): { title: string; description: string; h1: string; canonical: string } {
-  // Static pages
-  if (pageMetadata[path]) {
-    return { ...pageMetadata[path], canonical: `https://toolsml.com${path === '/' ? '' : path}` };
+function normalizePath(rawPath: string): string {
+  const sanitized = rawPath.replace(/[^a-zA-Z0-9/_-]/g, '');
+  const withSlash = sanitized.startsWith('/') ? sanitized : `/${sanitized}`;
+  if (withSlash.length > 1 && withSlash.endsWith('/')) {
+    return withSlash.replace(/\/+$/, '');
+  }
+  return withSlash;
+}
+
+interface PageMeta {
+  title: string;
+  description: string;
+  h1: string;
+  canonical: string;
+  status: number;
+  robots: string;
+  ogType: string;
+}
+
+function getMetadata(path: string): PageMeta {
+  if (NOINDEX_EXACT.has(path) || path.startsWith('/admin')) {
+    const label = path.replace(/^\//, '').replace(/-/g, ' ');
+    const title = label.charAt(0).toUpperCase() + label.slice(1);
+    return {
+      title: `${title} | ToolsML`,
+      description: 'ToolsML account and utility page.',
+      h1: title,
+      canonical: `https://toolsml.com${path}`,
+      status: 200,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+    };
   }
 
-  // Tool pages
+  if (pageMetadata[path]) {
+    return {
+      ...pageMetadata[path],
+      canonical: `https://toolsml.com${path === '/' ? '/' : path}`,
+      status: 200,
+      robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      ogType: 'website',
+    };
+  }
+
   const toolMatch = path.match(/^\/tool\/([a-z0-9-]+)$/);
   if (toolMatch) {
     const toolId = toolMatch[1];
     const tool = toolsMetadata[toolId];
     if (tool) {
       return {
-        title: `${tool.title} Review 2025 - Features, Pricing & Alternatives | ToolsML`,
-        description: `${tool.title} by ${tool.company}: ${tool.description} Rating: ${tool.rating}/5. Compare with alternatives and read user reviews.`,
+        title: `${tool.title} Review ${Y} - Features, Pricing & Alternatives | ToolsML`,
+        description: `${tool.title} by ${tool.company}: ${tool.description} Rating: ${tool.rating}/5.`,
         h1: `${tool.title} - AI ${tool.category} Tool Review`,
-        canonical: `https://toolsml.com/tool/${toolId}`
+        canonical: `https://toolsml.com/tool/${toolId}`,
+        status: 200,
+        robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+        ogType: 'article',
       };
     }
-  }
-
-  // Category pages
-  const categoryMatch = path.match(/^\/category\/([a-z0-9-]+)$/);
-  if (categoryMatch) {
-    const cat = categoryMatch[1];
-    const catName = cat.charAt(0).toUpperCase() + cat.slice(1);
     return {
-      title: `Best ${catName} AI Tools 2025 - Top Rated & Compared | ToolsML`,
-      description: categoryDescriptions[cat] || `Discover the best ${catName.toLowerCase()} AI tools with ratings, reviews, and feature comparisons.`,
-      h1: `Best AI ${catName} Tools 2025`,
-      canonical: `https://toolsml.com/category/${cat}`
+      title: 'Tool Not Found | ToolsML',
+      description: 'The requested AI tool could not be found in our directory.',
+      h1: 'Tool Not Found',
+      canonical: `https://toolsml.com${path}`,
+      status: 404,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
     };
   }
 
-  // Tag pages
+  const categoryMatch = path.match(/^\/category\/([a-z0-9-]+)$/);
+  if (categoryMatch) {
+    const cat = categoryMatch[1];
+    if (categories.includes(cat)) {
+      const catName = cat.charAt(0).toUpperCase() + cat.slice(1);
+      return {
+        title: `Best ${catName} AI Tools ${Y} - Top Rated & Compared | ToolsML`,
+        description: categoryDescriptions[cat] || `Discover the best ${catName.toLowerCase()} AI tools with ratings, reviews, and comparisons.`,
+        h1: `Best AI ${catName} Tools ${Y}`,
+        canonical: `https://toolsml.com/category/${cat}`,
+        status: 200,
+        robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+        ogType: 'website',
+      };
+    }
+    return {
+      title: 'Category Not Found | ToolsML',
+      description: 'The requested category could not be found.',
+      h1: 'Category Not Found',
+      canonical: `https://toolsml.com${path}`,
+      status: 404,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+    };
+  }
+
+  const blogMatch = path.match(/^\/blog\/([a-z0-9-]+)$/);
+  if (blogMatch) {
+    const post = blogPosts[blogMatch[1]];
+    if (post) {
+      return {
+        title: `${post.title} | ToolsML Blog`,
+        description: post.description,
+        h1: post.title,
+        canonical: `https://toolsml.com/blog/${blogMatch[1]}`,
+        status: 200,
+        robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+        ogType: 'article',
+      };
+    }
+    return {
+      title: 'Article Not Found | ToolsML',
+      description: 'The requested blog post could not be found.',
+      h1: 'Article Not Found',
+      canonical: `https://toolsml.com${path}`,
+      status: 404,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+    };
+  }
+
   const tagMatch = path.match(/^\/tag\/([a-z0-9-]+)$/);
   if (tagMatch) {
     const tag = tagMatch[1];
     const tagName = tag.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
     return {
-      title: `${tagName} AI Tools - Browse & Compare 2025 | ToolsML`,
-      description: `Find the best ${tagName.toLowerCase()} AI tools. Compare features, pricing, and user reviews to find your perfect tool.`,
+      title: `${tagName} AI Tools - Browse & Compare ${Y} | ToolsML`,
+      description: `Browse ${tagName.toLowerCase()} AI tools. Compare features, pricing, and user reviews.`,
       h1: `${tagName} AI Tools`,
-      canonical: `https://toolsml.com/tag/${tag}`
+      canonical: `https://toolsml.com/tag/${tag}`,
+      status: 200,
+      robots: 'noindex, follow',
+      ogType: 'website',
     };
   }
 
-  // Default
   return {
-    title: 'ToolsML - Discover & Compare the Best AI Tools 2025',
-    description: 'Find and compare 1000+ AI tools for writing, design, video, code, and more. Human-curated directory with ratings and reviews.',
-    h1: 'Discover the Best AI Tools',
-    canonical: `https://toolsml.com${path}`
+    title: 'Page Not Found | ToolsML',
+    description: 'The requested page could not be found on ToolsML.',
+    h1: 'Page Not Found',
+    canonical: `https://toolsml.com${path}`,
+    status: 404,
+    robots: 'noindex, nofollow',
+    ogType: 'website',
   };
 }
 
 function generateToolContent(toolId: string): string {
   const tool = toolsMetadata[toolId];
   if (!tool) return '';
-  
-  // Get related tools from same category
+
   const relatedTools = Object.entries(toolsMetadata)
     .filter(([id, t]) => t.category === tool.category && id !== toolId)
     .slice(0, 5)
-    .map(([id, t]) => `<a href="/tool/${id}">${t.title}</a>`)
+    .map(([id, t]) => `<a href="/tool/${escapeHtml(id)}">${escapeHtml(t.title)}</a>`)
     .join(' | ');
-  
+
   return `
     <article itemscope itemtype="https://schema.org/SoftwareApplication">
       <h1 itemprop="name">${escapeHtml(tool.title)}</h1>
       <p itemprop="description">${escapeHtml(tool.description)}</p>
       <div class="tool-meta">
-        <span itemprop="applicationCategory">Category: <a href="/category/${tool.category.toLowerCase()}">${escapeHtml(tool.category)}</a></span>
+        <span itemprop="applicationCategory">Category: <a href="/category/${escapeHtml(tool.category.toLowerCase())}">${escapeHtml(tool.category)}</a></span>
         <span>Company: <span itemprop="author">${escapeHtml(tool.company)}</span></span>
         <div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">
-          Rating: <span itemprop="ratingValue">${tool.rating}</span>/5
+          Rating: <span itemprop="ratingValue">${escapeHtml(tool.rating)}</span>/5
         </div>
       </div>
       <div class="tool-actions">
-        <a href="${tool.website}" rel="noopener noreferrer" target="_blank" itemprop="url">Visit ${escapeHtml(tool.title)} Official Website →</a>
+        <a href="${escapeHtml(tool.website)}" rel="noopener noreferrer" target="_blank" itemprop="url">Visit ${escapeHtml(tool.title)} Official Website</a>
       </div>
-      ${relatedTools ? `<nav aria-label="Related Tools"><h2>Related ${tool.category} Tools</h2><p>${relatedTools}</p></nav>` : ''}
+      ${relatedTools ? `<nav aria-label="Related Tools"><h2>Related ${escapeHtml(tool.category)} Tools</h2><p>${relatedTools}</p></nav>` : ''}
     </article>
   `;
 }
 
 function generateInternalLinks(): string {
-  // ALL categories
   const categoryLinks = categories.map(cat => {
     const catName = cat.charAt(0).toUpperCase() + cat.slice(1);
     return `<a href="/category/${cat}">${catName} AI Tools</a>`;
   }).join(' | ');
 
-  // ALL tools (no slice - include every tool)
-  const toolLinks = Object.entries(toolsMetadata).map(([id, tool]) => 
-    `<a href="/tool/${id}">${tool.title}</a>`
-  ).join(' | ');
-
-  // ALL tags
-  const tagLinks = tags.map(tag => {
-    const tagName = tag.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    return `<a href="/tag/${tag}">${tagName}</a>`;
-  }).join(' | ');
-
-  // Group tools by category for better SEO structure
-  const toolsByCategory = categories.map(cat => {
-    const catName = cat.charAt(0).toUpperCase() + cat.slice(1);
-    const catTools = Object.entries(toolsMetadata)
-      .filter(([, tool]) => tool.category.toLowerCase() === cat)
-      .map(([id, tool]) => `<a href="/tool/${id}">${tool.title}</a>`)
-      .join(' | ');
-    return catTools ? `<section><h3>${catName} Tools</h3><p>${catTools}</p></section>` : '';
-  }).filter(Boolean).join('');
+  const toolLinks = Object.entries(toolsMetadata)
+    .map(([id, tool]) => `<a href="/tool/${escapeHtml(id)}">${escapeHtml(tool.title)}</a>`)
+    .join(' | ');
 
   return `
     <nav aria-label="Categories"><h2>AI Tool Categories</h2><p>${categoryLinks}</p></nav>
-    <nav aria-label="All Tools"><h2>Complete AI Tools Directory</h2>${toolsByCategory}</nav>
     <nav aria-label="All Tools List"><h2>All AI Tools</h2><p>${toolLinks}</p></nav>
-    <nav aria-label="All Tags"><h2>Browse by Tag</h2><p>${tagLinks}</p></nav>
     <nav aria-label="Resources">
-      <a href="/browse">Browse All Tools</a> | <a href="/compare">Compare Tools</a> | 
-      <a href="/blog">Blog</a> | <a href="/tutorials">Tutorials</a> | 
-      <a href="/about">About</a> | <a href="/contact">Contact</a> | 
-      <a href="/advertise">Advertise</a> | <a href="/submit">Submit Tool</a> | 
-      <a href="/favorites">Favorites</a> | <a href="/api-docs">API Docs</a> | 
-      <a href="/changelog">Changelog</a> | <a href="/site-map">Site Map</a> |
-      <a href="/privacy">Privacy</a> | <a href="/terms">Terms</a>
+      <a href="/browse">Browse All Tools</a> | <a href="/other-ai-tools">Other AI Tools</a> |
+      <a href="/blog">Blog</a> | <a href="/tutorials">Tutorials</a> |
+      <a href="/about">About</a> | <a href="/contact">Contact</a> |
+      <a href="/advertise">Advertise</a> | <a href="/submit">Submit Tool</a> |
+      <a href="/api-docs">API Docs</a> | <a href="/changelog">Changelog</a> |
+      <a href="/site-map">Site Map</a> | <a href="/privacy">Privacy</a> | <a href="/terms">Terms</a>
     </nav>
   `;
 }
 
-function generateHTML(path: string): string {
-  const meta = getMetadata(path);
+function generateHTML(path: string, meta: PageMeta): string {
   const internalLinks = generateInternalLinks();
   const toolMatch = path.match(/^\/tool\/([a-z0-9-]+)$/);
   const toolContent = toolMatch ? generateToolContent(toolMatch[1]) : '';
   const currentDate = new Date().toISOString().split('T')[0];
+  const isNoindex = meta.robots.includes('noindex');
 
-  // Main WebPage structured data
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -344,33 +414,33 @@ function generateHTML(path: string): string {
     "description": meta.description,
     "url": meta.canonical,
     "dateModified": currentDate,
-    "isPartOf": { "@type": "WebSite", "name": "ToolsML", "url": "https://toolsml.com" },
-    "publisher": { 
-      "@type": "Organization", 
-      "name": "ToolsML", 
-      "url": "https://toolsml.com",
+    "isPartOf": { "@type": "WebSite", "name": "ToolsML", "url": "https://toolsml.com/" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "ToolsML",
+      "url": "https://toolsml.com/",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://toolsml.com/favicon.png"
-      }
-    }
+        "url": "https://toolsml.com/favicon.png",
+      },
+    },
   };
 
-  // Breadcrumb structured data
   const breadcrumbData: { "@context": string; "@type": string; itemListElement: Array<{ "@type": string; position: number; name: string; item: string }> } = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://toolsml.com" }
-    ]
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://toolsml.com/" },
+    ],
   };
 
-  // Add breadcrumb items based on path
   if (path.startsWith('/category/')) {
     const cat = path.replace('/category/', '');
-    breadcrumbData.itemListElement.push({
-      "@type": "ListItem", "position": 2, "name": cat.charAt(0).toUpperCase() + cat.slice(1) + " AI Tools", "item": meta.canonical
-    });
+    if (categories.includes(cat)) {
+      breadcrumbData.itemListElement.push({
+        "@type": "ListItem", "position": 2, "name": cat.charAt(0).toUpperCase() + cat.slice(1) + " AI Tools", "item": meta.canonical,
+      });
+    }
   } else if (path.startsWith('/tool/')) {
     const toolId = path.replace('/tool/', '');
     const tool = toolsMetadata[toolId];
@@ -380,11 +450,6 @@ function generateHTML(path: string): string {
         { "@type": "ListItem", "position": 3, "name": tool.title, "item": meta.canonical }
       );
     }
-  } else if (path.startsWith('/tag/')) {
-    const tag = path.replace('/tag/', '');
-    breadcrumbData.itemListElement.push({
-      "@type": "ListItem", "position": 2, "name": tag.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') + " Tools", "item": meta.canonical
-    });
   }
 
   return `<!DOCTYPE html>
@@ -394,12 +459,10 @@ function generateHTML(path: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(meta.title)}</title>
   <meta name="description" content="${escapeHtml(meta.description)}">
-  <link rel="canonical" href="${escapeHtml(meta.canonical)}">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  
-  <!-- Open Graph -->
-  <meta property="og:type" content="${path.startsWith('/tool/') ? 'article' : 'website'}">
+  ${!isNoindex ? `<link rel="canonical" href="${escapeHtml(meta.canonical)}">` : ''}
+  <meta name="robots" content="${escapeHtml(meta.robots)}">
+
+  <meta property="og:type" content="${escapeHtml(meta.ogType)}">
   <meta property="og:url" content="${escapeHtml(meta.canonical)}">
   <meta property="og:title" content="${escapeHtml(meta.title)}">
   <meta property="og:description" content="${escapeHtml(meta.description)}">
@@ -407,19 +470,12 @@ function generateHTML(path: string): string {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="ToolsML">
-  <meta property="og:locale" content="en_US">
-  
-  <!-- Twitter -->
+
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(meta.title)}">
   <meta name="twitter:description" content="${escapeHtml(meta.description)}">
   <meta name="twitter:image" content="https://toolsml.com/og-image.jpg">
-  <meta name="twitter:site" content="@toolsml">
-  
-  <!-- Hreflang for international SEO -->
-  <link rel="alternate" hreflang="en" href="${escapeHtml(meta.canonical)}">
-  <link rel="alternate" hreflang="x-default" href="${escapeHtml(meta.canonical)}">
-  
+
   <link rel="icon" type="image/png" href="/favicon.png">
   <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
   <script type="application/ld+json">${JSON.stringify(breadcrumbData)}</script>
@@ -427,26 +483,18 @@ function generateHTML(path: string): string {
 <body>
   <header>
     <nav aria-label="Main navigation">
-      <a href="/" title="ToolsML - AI Tools Directory">ToolsML</a>
-      <a href="/browse" title="Browse All AI Tools">Browse Tools</a>
-      <a href="/compare" title="Compare AI Tools">Compare</a>
-      <a href="/blog" title="AI Tools Blog">Blog</a>
-      <a href="/tutorials" title="AI Tools Tutorials">Tutorials</a>
+      <a href="/">ToolsML</a>
+      <a href="/browse">Browse Tools</a>
+      <a href="/blog">Blog</a>
+      <a href="/tutorials">Tutorials</a>
     </nav>
   </header>
   <main>
     ${toolContent || `<h1>${escapeHtml(meta.h1)}</h1><p>${escapeHtml(meta.description)}</p>`}
-    <noscript>
-      <p>This page works best with JavaScript enabled. Loading interactive AI tools directory...</p>
-    </noscript>
   </main>
   <footer>
     ${internalLinks}
-    <p>&copy; ${new Date().getFullYear()} ToolsML. All rights reserved. Your trusted AI tools directory.</p>
-    <nav aria-label="Footer links">
-      <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Service</a> | 
-      <a href="/site-map">Site Map</a> | <a href="/contact">Contact</a>
-    </nav>
+    <p>&copy; ${Y} ToolsML. All rights reserved.</p>
   </footer>
 </body>
 </html>`;
@@ -454,45 +502,41 @@ function generateHTML(path: string): string {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const rawPath = (req.query.path as string) || '/';
-  // Whitelist safe URL path characters to prevent HTML/script injection via canonical URL
-  const sanitized = rawPath.replace(/[^a-zA-Z0-9\/_\-]/g, '');
-  const normalizedPath = sanitized.startsWith('/') ? sanitized : `/${sanitized}`;
+  const normalizedPath = normalizePath(rawPath);
   const userAgent = req.headers['user-agent'] || '';
   const isBotRequest = isBot(userAgent);
-  
+
   console.log(`[Prerender] Request: path=${normalizedPath}, userAgent=${userAgent.substring(0, 50)}, isBot=${isBotRequest}`);
-  
+
   try {
-    const html = generateHTML(normalizedPath);
     const meta = getMetadata(normalizedPath);
-    
+    const html = generateHTML(normalizedPath, meta);
+    const isNoindex = meta.robots.includes('noindex');
+
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400');
+    res.setHeader('Cache-Control', meta.status === 200 ? 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400' : 'public, max-age=300');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Prerendered', 'true');
     res.setHeader('X-Prerender-Path', normalizedPath);
-    res.setHeader('X-Canonical-URL', meta.canonical);
-    res.setHeader('X-Robots-Tag', 'index, follow');
-    res.setHeader('Link', `<${meta.canonical}>; rel="canonical"`);
-    res.status(200).send(html);
+    res.setHeader('X-Robots-Tag', meta.robots);
+    if (!isNoindex) {
+      res.setHeader('X-Canonical-URL', meta.canonical);
+      res.setHeader('Link', `<${meta.canonical}>; rel="canonical"`);
+    }
+    res.status(meta.status).send(html);
   } catch (error) {
     console.error('[Prerender] Error:', error);
-    // Return a basic HTML page instead of redirect
-    const fallbackMeta = getMetadata(normalizedPath);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('X-Canonical-URL', fallbackMeta.canonical);
-    res.status(200).send(`<!DOCTYPE html>
+    res.status(500).send(`<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>${escapeHtml(fallbackMeta.title)}</title>
-  <meta name="description" content="${escapeHtml(fallbackMeta.description)}">
-  <link rel="canonical" href="${escapeHtml(fallbackMeta.canonical)}">
-  <meta name="robots" content="index, follow">
+  <title>Error | ToolsML</title>
+  <meta name="robots" content="noindex, nofollow">
 </head>
 <body>
-  <h1>${escapeHtml(fallbackMeta.h1)}</h1>
-  <p>${escapeHtml(fallbackMeta.description)}</p>
+  <h1>Temporary Error</h1>
+  <p>Please try again shortly.</p>
 </body>
 </html>`);
   }

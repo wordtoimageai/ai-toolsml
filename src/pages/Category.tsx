@@ -30,7 +30,10 @@ const categoryEmojis: Record<string, string> = {
   video: '🎬',
   research: '🔬',
   data: '📊',
-  automation: '🤖'
+  automation: '🤖',
+  sales: '💼',
+  social: '📱',
+  seo: '🔍'
 };
 
 const categoryGuides: Record<string, {
@@ -147,7 +150,7 @@ const Category = () => {
       title: "Visiting Tool",
       description: `Redirecting to ${toolName}...`,
     });
-    window.open(website, '_blank');
+    window.open(website, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -157,26 +160,23 @@ const Category = () => {
         description={categorySEO.description}
         keywords={categorySEO.keywords}
         category={category}
-        url={`/category/${category}`}
+        url={`/category/${category.toLowerCase()}`}
         pageType="category"
+        noindex={tools.length === 0}
+        nofollow={tools.length === 0}
       />
       <CollectionPageSchema 
-        category={category}
+        category={category.toLowerCase()}
         tools={tools}
         description={categorySEO.description}
       />
-      <PerformanceOptimizer
-        prefetch={tools.slice(0, 5).map(tool => ({
-          href: `/tool/${tool.id}`,
-          as: 'document' as const
-        }))}
-      />
+      <PerformanceOptimizer />
       <Header />
       
       <main className="pt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Breadcrumb items={[
-            { label: 'Categories', href: '/' },
+            { label: 'Browse Tools', href: '/browse' },
             { label: `${displayName} Tools` }
           ]} />
         </div>
@@ -190,7 +190,7 @@ const Category = () => {
             <p className="hero-subtitle">
               {guide?.subtitle || `Discover the best AI-powered tools for ${category}`}
             </p>
-            <div className="flex justify-center gap-6 mt-8 text-sm text-muted-foreground">
+            <div className="flex justify-center gap-6 mt-8 text-sm text-primary-foreground/85">
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4" />
                 {tools.length} Tools

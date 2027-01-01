@@ -1,5 +1,5 @@
 import { ChevronRight, Home } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 interface BreadcrumbItem {
@@ -12,6 +12,11 @@ interface BreadcrumbProps {
 }
 
 const Breadcrumb = ({ items }: BreadcrumbProps) => {
+  const location = useLocation();
+  const normalizedItems = items.filter(
+    (item, index) => !(index === 0 && (item.href === '/' || item.label.trim().toLowerCase() === 'home'))
+  );
+
   // Generate breadcrumb schema for SEO
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -23,13 +28,13 @@ const Breadcrumb = ({ items }: BreadcrumbProps) => {
         "name": "Home",
         "item": "https://toolsml.com/"
       },
-      ...items.map((item, index) => ({
+      ...normalizedItems.map((item, index) => ({
         "@type": "ListItem",
         "position": index + 2,
         "name": item.label,
-        "item": item.href 
-          ? `https://toolsml.com${item.href}`
-          : `https://toolsml.com${window.location.pathname}`
+        "item": item.href
+          ? (item.href === '/' ? 'https://toolsml.com/' : `https://toolsml.com${item.href}`)
+          : `https://toolsml.com${location.pathname}`
       }))
     ]
   };
@@ -53,7 +58,7 @@ const Breadcrumb = ({ items }: BreadcrumbProps) => {
           <span>Home</span>
         </Link>
         
-        {items.map((item, index) => (
+        {normalizedItems.map((item, index) => (
           <div key={index} className="flex items-center gap-2">
             <ChevronRight className="w-4 h-4" />
             {item.href ? (

@@ -1,20 +1,11 @@
-// Simple Service Worker for caching static assets
-const CACHE_NAME = 'toolsml-v1';
-const STATIC_CACHE_URLS = [
-  '/',
-  '/manifest.json'
-];
+// Service Worker with network-first HTML and cache-first immutable assets
+const CACHE_NAME = 'toolsml-v2';
+const IMMUTABLE_PATH_RE = /^\/(assets|js|css|images|fonts)\//;
 
-// Install event - cache static assets
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_CACHE_URLS))
-      .then(() => self.skipWaiting())
-  );
+self.addEventListener('install', () => {
+  self.skipWaiting();
 });
 
-// Activate event - cleanup old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -29,13 +20,32 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch event - serve from cache when possible
 self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request)
-      .then((response) => {
-        // Return cached version or fetch from network
-        return response || fetch(event.request);
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Never serve cached HTML/navigation responses stale; always try network first
+  if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
+    event.respondWith(fetch(request));
+    return;
+  }
+
+  // Cache-first only for content-hashed static bundles and media
+  if (IMMUTABLE_PATH_RE.test(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        });
       })
-  );
+    );
+  }
 });

@@ -51,7 +51,6 @@
       
       /* Prevent layout shift */
       img,video{height:auto;max-width:100%}
-      [data-lcp]{content-visibility:auto;contain-intrinsic-size:auto 400px}
     </style>
     
     <!-- Let Vite handle CSS loading with proper MIME types -->
@@ -69,20 +68,7 @@
     <meta name="theme-color" content="#667eea" />
     
     <!-- Canonical URL - Default with data-rh for React Helmet override -->
-    <link rel="canonical" href="https://toolsml.com/" data-rh="true" id="canonical-link" />
-    
-    <!-- Dynamic canonical update for crawlers without JS -->
-    <script>
-      (function(){
-        var path = window.location.pathname.replace(/\/$/, '') || '/';
-        var fullUrl = 'https://toolsml.com' + (path === '/' ? '/' : path);
-        var c = document.getElementById('canonical-link');
-        if (c && path !== '/') c.href = fullUrl;
-        // Self-reference og:url per route for non-JS crawlers
-        var ogUrl = document.querySelector('meta[property="og:url"]');
-        if (ogUrl) ogUrl.setAttribute('content', fullUrl);
-      })();
-    </script>
+    <link rel="canonical" href="https://toolsml.com/" data-rh="true" />
 
     <!-- Open Graph Meta Tags - with data-rh for Helmet override -->
     
@@ -105,9 +91,6 @@
     <meta name="twitter:site" content="@toolsml" />
     <meta name="twitter:creator" content="@toolsml" />
     
-    <!-- Bing Webmaster Tools Verification -->
-    <meta name="msvalidate.01" content="YOUR_BING_VERIFICATION_CODE" />
-
     <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="IRP0xCA7shDN5jr96LHVpEOuoFwxoo01RvPkHFPOxFA" />
 
@@ -224,8 +207,8 @@
             <a href="/tool/elevenlabs">ElevenLabs</a> |
             <a href="/tool/synthesia">Synthesia</a> |
             <a href="/tool/grammarly">Grammarly</a> |
-            <a href="/tool/canva-ai">Canva AI</a> |
-            <a href="/tool/cursor">Cursor</a> |
+            <a href="/tool/zapier">Zapier</a> |
+            <a href="/tool/deepseek">DeepSeek</a> |
             <a href="/tool/figma">Figma</a>
           </p>
           <h3>Resources</h3>

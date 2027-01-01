@@ -58,13 +58,15 @@ const PerformanceOptimizer = ({
     };
   }, []);
 
-  // Prefetch next page resources on hover
+  // Prefetch next page resources on hover (deduplicated)
   useEffect(() => {
+    const prefetchedUrls = new Set<string>();
     const prefetchOnHover = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const link = target.closest('a');
       
-      if (link && link.href && link.origin === window.location.origin) {
+      if (link && link.href && link.origin === window.location.origin && !prefetchedUrls.has(link.href)) {
+        prefetchedUrls.add(link.href);
         const linkEl = document.createElement('link');
         linkEl.rel = 'prefetch';
         linkEl.href = link.href;
@@ -98,9 +100,8 @@ const PerformanceOptimizer = ({
     <Helmet>
       {/* LCP Optimization: Critical inline CSS for hero section */}
       <style>{`
-        [data-lcp]{content-visibility:auto;contain-intrinsic-size:auto 400px}
         .hero-gradient{contain:layout style paint}
-        .hero-title{text-rendering:optimizeLegibility;font-display:swap}
+        .hero-title{text-rendering:optimizeLegibility}
       `}</style>
 
       {/* Preconnect to critical origins - only if custom ones provided */}

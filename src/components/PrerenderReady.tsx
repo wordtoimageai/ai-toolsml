@@ -1,41 +1,40 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { markPageReady, isBotUserAgent, ensureCriticalContent } from '@/lib/prerender-utils';
 
 /**
  * Component to signal when page is ready for prerendering
- * This helps search engine crawlers know when to capture the page
+ * Re-signals on route changes and cleans up timers properly.
  */
 export const PrerenderReady = () => {
-  useEffect(() => {
-    // Wait for page to be fully loaded and interactive
-    const handleLoad = () => {
-      // Ensure critical content is in the DOM
-      ensureCriticalContent();
-      
-      // Mark page as ready for prerendering after a short delay
-      // This ensures all dynamic content has finished rendering
-      const timeout = setTimeout(() => {
-        markPageReady();
-        
-        if (isBotUserAgent()) {
-          console.log('🤖 Bot detected - page marked as ready for crawling');
-        }
-      }, 1000); // 1 second delay to ensure content is rendered
+  const location = useLocation();
 
-      return () => clearTimeout(timeout);
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
+    const handleLoad = () => {
+      ensureCriticalContent();
+      timeout = setTimeout(() => {
+        markPageReady();
+        if (isBotUserAgent() && import.meta.env.DEV) {
+          console.log('Bot detected - page marked as ready for crawling');
+        }
+      }, 300);
     };
 
-    // If page already loaded, run immediately
     if (document.readyState === 'complete') {
       handleLoad();
     } else {
-      // Otherwise wait for load event
       window.addEventListener('load', handleLoad);
-      return () => window.removeEventListener('load', handleLoad);
     }
-  }, []);
 
-  return null; // This component doesn't render anything
+    return () => {
+      if (timeout) clearTimeout(timeout);
+      window.removeEventListener('load', handleLoad);
+    };
+  }, [location.pathname]);
+
+  return null;
 };
 
 export default PrerenderReady;

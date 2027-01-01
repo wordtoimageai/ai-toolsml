@@ -7,13 +7,13 @@ import { promisify } from 'util';
 
 const execAsync = promisify(exec);
 
-// Custom plugin to generate sitemaps during build
+// Custom plugin to generate sitemaps before Vite copies public/ to dist/
 const sitemapPlugin = () => ({
   name: 'generate-sitemap',
-  async closeBundle() {
+  async buildStart() {
     console.log('🗺️  Generating sitemaps...');
     try {
-      await execAsync('node scripts/generate-sitemap.js');
+      await execAsync('bun scripts/generate-sitemap.js || npx --yes tsx scripts/generate-sitemap.js');
       console.log('✅ Sitemaps generated successfully');
     } catch (error) {
       console.error('❌ Failed to generate sitemaps:', error);

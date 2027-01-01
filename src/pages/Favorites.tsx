@@ -21,7 +21,7 @@ const Favorites = () => {
       title: "Visiting Tool",
       description: `Redirecting to ${toolName}...`,
     });
-    window.open(website, '_blank');
+    window.open(website, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -31,6 +31,8 @@ const Favorites = () => {
         description="Your curated collection of favorite AI tools. Save and organize the best AI solutions for easy access."
         url="/favorites"
         pageType="homepage"
+        noindex
+        nofollow
       />
       <Header />
       

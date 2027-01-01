@@ -1,14 +1,14 @@
 import { useParams, Navigate, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AdvancedSEO from '@/components/AdvancedSEO';
 import ToolCard from '@/components/ToolCard';
 import Breadcrumb from '@/components/Breadcrumb';
-import { getAllTools, tools } from '@/data/tools';
+import { getAllTools } from '@/data/tools';
 import { Badge } from '@/components/ui/badge';
 import { CategoryLinks, PopularTags, ContextualCTA, FeaturedToolsLinks } from '@/components/InternalLinks';
 import { ArrowRight } from 'lucide-react';
+import { normalizeTag, slugifyTag } from '@/lib/utils';
 
 const Tag = () => {
   const { tag } = useParams<{ tag: string }>();
@@ -17,20 +17,23 @@ const Tag = () => {
     return <Navigate to="/" replace />;
   }
 
-  const decodedTag = decodeURIComponent(tag);
+  const normalizedQuery = normalizeTag(tag);
+  const displayTag = decodeURIComponent(tag)
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase());
   
-  // Filter tools that have this tag
+  // Filter tools that have this tag (normalizing spaces/hyphens and casing)
   const filteredTools = getAllTools().filter(tool => 
-    tool.tags.some(t => t.toLowerCase() === decodedTag.toLowerCase())
+    tool.tags.some(t => normalizeTag(t) === normalizedQuery)
   );
 
-  const canonicalUrl = `/tag/${encodeURIComponent(decodedTag.toLowerCase().replace(/\s+/g, '-'))}`;
+  const canonicalUrl = `/tag/${slugifyTag(displayTag)}`;
 
   // Get related tags (tags that appear with this tag)
   const relatedTags: Record<string, number> = {};
   filteredTools.forEach(tool => {
     tool.tags.forEach(t => {
-      if (t.toLowerCase() !== decodedTag.toLowerCase()) {
+      if (normalizeTag(t) !== normalizedQuery) {
         relatedTags[t] = (relatedTags[t] || 0) + 1;
       }
     });
@@ -45,14 +48,12 @@ const Tag = () => {
 
   return (
     <div className="min-h-screen">
-      <Helmet>
-        <meta name="robots" content="noindex, follow" />
-      </Helmet>
       <AdvancedSEO 
-        title={`${decodedTag} AI Tools - Discover ${filteredTools.length}+ Solutions | ToolsML`}
-        description={`Discover the best AI tools tagged with "${decodedTag}". Find ${filteredTools.length} cutting-edge AI solutions for ${decodedTag.toLowerCase()}. Compare features, pricing & reviews.`}
+        title={`${displayTag} AI Tools - Discover ${filteredTools.length} Solutions | ToolsML`}
+        description={`Discover AI tools tagged with "${displayTag}". Find ${filteredTools.length} curated AI solutions for ${displayTag.toLowerCase()}. Compare features, pricing & reviews.`}
         url={canonicalUrl}
         pageType="category"
+        noindex
       />
       <Header />
       
@@ -60,9 +61,8 @@ const Tag = () => {
         {/* Breadcrumb */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <Breadcrumb items={[
-            { label: 'Home', href: '/' },
             { label: 'Tags', href: '/browse' },
-            { label: decodedTag }
+            { label: displayTag }
           ]} />
         </div>
 
@@ -70,23 +70,23 @@ const Tag = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-4 mb-6">
               <Badge variant="secondary" className="text-lg px-4 py-2">
-                {decodedTag}
+                {displayTag}
               </Badge>
             </div>
             <h1 className="hero-title">
-              {decodedTag} AI Tools
+              {displayTag} AI Tools
             </h1>
             <p className="hero-subtitle">
-              {filteredTools.length} tools tagged with "{decodedTag}"
+              {filteredTools.length} tools tagged with "{displayTag}"
             </p>
             
             {/* Categories containing this tag */}
             {categoriesWithTag.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 mt-6">
-                <span className="text-sm text-muted-foreground">Found in:</span>
+                <span className="text-sm text-primary-foreground/80">Found in:</span>
                 {categoriesWithTag.map(cat => (
                   <Link key={cat} to={`/category/${cat}`}>
-                    <Badge variant="outline" className="hover:bg-primary hover:text-primary-foreground transition-colors capitalize">
+                    <Badge variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary hover:text-primary-foreground transition-colors capitalize">
                       {cat}
                     </Badge>
                   </Link>
@@ -109,7 +109,7 @@ const Tag = () => {
                     <ToolCard
                       tool={tool}
                       onVisit={() => {
-                        window.open(tool.website, '_blank');
+                        window.open(tool.website, '_blank', 'noopener,noreferrer');
                       }}
                     />
                   </div>
@@ -122,7 +122,7 @@ const Tag = () => {
                   No tools found
                 </h3>
                 <p className="text-muted-foreground mb-6">
-                  No tools are currently tagged with "{decodedTag}". Check out our other categories!
+                  No tools are currently tagged with "{displayTag}". Check out our other categories!
                 </p>
                 <Link 
                   to="/browse"
@@ -142,7 +142,7 @@ const Tag = () => {
               <h2 className="text-xl font-bold mb-6">Related Tags</h2>
               <div className="flex flex-wrap gap-2">
                 {sortedRelatedTags.map((relatedTag) => (
-                  <Link key={relatedTag.name} to={`/tag/${encodeURIComponent(relatedTag.name)}`}>
+                  <Link key={relatedTag.name} to={`/tag/${slugifyTag(relatedTag.name)}`}>
                     <Badge 
                       variant="outline" 
                       className="hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"

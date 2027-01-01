@@ -25,8 +25,9 @@ const SocialShare = ({ tool, className = "" }: SocialShareProps) => {
 
   const handleShare = async (platform: string) => {
     trackEvent({
-      event_type: 'tool_share',
+      event_type: 'feature_usage',
       event_data: {
+        feature: 'tool_share',
         platform,
         tool_name: tool.title
       },
@@ -58,7 +59,7 @@ const SocialShare = ({ tool, className = "" }: SocialShareProps) => {
         // User cancelled or error occurred
       }
     } else {
-      window.open(shareLinks[platform as keyof typeof shareLinks], '_blank', 'width=600,height=400');
+      window.open(shareLinks[platform as keyof typeof shareLinks], '_blank', 'noopener,noreferrer,width=600,height=400');
     }
   };
 

@@ -1314,7 +1314,8 @@ export const getToolById = (id: string): Tool | undefined => {
 };
 
 export const getToolsByCategory = (category: string): Tool[] => {
-  return getAllTools().filter(tool => tool.category === category);
+  const normalized = category.toLowerCase();
+  return getAllTools().filter(tool => tool.category.toLowerCase() === normalized);
 };
 
 export const searchTools = (query: string): Tool[] => {

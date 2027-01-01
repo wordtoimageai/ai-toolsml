@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
 import { Suspense, lazy } from "react";
@@ -13,7 +13,6 @@ import CompareBar from "./components/CompareBar";
 import PrivacyConsentBanner from "./components/PrivacyConsentBanner";
 import PreconnectLinks from "./components/PreconnectLinks";
 import PrerenderReady from "./components/PrerenderReady";
-import PrerenderMetaTags from "./components/PrerenderMetaTags";
 import AnalyticsPageViews from "./components/AnalyticsPageViews";
 
 // Import Index directly (not lazy) since it's the main entry point for LCP optimization
@@ -72,7 +71,6 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <PrerenderReady />
-              <PrerenderMetaTags />
               <AnalyticsPageViews />
               <CompareBar />
               <PrivacyConsentBanner />
@@ -92,7 +90,7 @@ const App = () => (
                   <Route path="/tutorials" element={<Tutorials />} />
                   <Route path="/api-docs" element={<ApiDocs />} />
                   <Route path="/changelog" element={<Changelog />} />
-                  <Route path="/tools" element={<Index />} />
+                  <Route path="/tools" element={<Navigate to="/browse" replace />} />
                   <Route path="/browse" element={<BrowseTools />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route 

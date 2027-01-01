@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Tool, tools as allToolsData } from '@/data/tools';
+import { slugifyTag } from '@/lib/utils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight, TrendingUp, Sparkles, Star, Clock, Tag } from 'lucide-react';
@@ -249,7 +250,7 @@ export const PopularTags = ({ tags, maxItems = 15, className }: PopularTagsProps
       </h3>
       <div className="flex flex-wrap gap-2">
         {displayTags.map((tag) => (
-          <Link key={tag.name} to={`/tag/${encodeURIComponent(tag.name)}`}>
+          <Link key={tag.name} to={`/tag/${slugifyTag(tag.name)}`}>
             <Badge 
               variant="outline" 
               className="hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
@@ -407,7 +408,7 @@ export const QuickNavigation = ({ className }: { className?: string }) => {
           </h4>
           <div className="flex flex-wrap gap-2">
             {popularTags.map((tag) => (
-              <Link key={tag.name} to={`/tag/${encodeURIComponent(tag.name)}`}>
+              <Link key={tag.name} to={`/tag/${slugifyTag(tag.name)}`}>
                 <Badge variant="outline" className="text-xs hover:bg-primary hover:text-primary-foreground transition-colors">
                   {tag.name}
                 </Badge>
@@ -719,7 +720,7 @@ export const AllToolsLinksSection = ({ className }: { className?: string }) => {
           </h3>
           <div className="flex flex-wrap gap-2">
             {allTags.map((tag) => (
-              <Link key={tag.name} to={`/tag/${encodeURIComponent(tag.name)}`}>
+              <Link key={tag.name} to={`/tag/${slugifyTag(tag.name)}`}>
                 <Badge 
                   variant="secondary" 
                   className="hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"

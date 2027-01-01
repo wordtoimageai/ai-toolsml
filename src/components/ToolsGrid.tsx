@@ -86,8 +86,8 @@ const ToolsGrid = () => {
         case 'category':
           return a.category.localeCompare(b.category);
         case 'pricing':
-          const pricingOrder: Record<string, number> = { 'Free': 0, 'Freemium': 1, 'Paid': 2, 'Enterprise': 3 };
-          return pricingOrder[a.pricing] - pricingOrder[b.pricing];
+          const pricingOrder: Record<string, number> = { 'Free': 0, 'Freemium': 1, 'Subscription': 2, 'Paid': 3, 'Enterprise': 4 };
+          return (pricingOrder[a.pricing] ?? 99) - (pricingOrder[b.pricing] ?? 99);
         case 'name':
         default:
           return a.title.localeCompare(b.title);
@@ -123,7 +123,7 @@ const ToolsGrid = () => {
       title: "Visiting Tool",
       description: `Redirecting to ${toolName}...`,
     });
-    window.open(website, '_blank');
+    window.open(website, '_blank', 'noopener,noreferrer');
   };
 
   if (isLoading) {

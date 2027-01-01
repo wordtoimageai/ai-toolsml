@@ -12,6 +12,7 @@ import SEO from '@/components/SEO';
 import { z } from 'zod';
 import { trackQualifyLead } from '@/lib/ga-events';
 import { lovable } from '@/integrations/lovable';
+import { LovableMark } from '@lovable.dev/cloud-auth-js/react';
 
 // Validation schemas
 const signInSchema = z.object({
@@ -58,6 +59,32 @@ export default function Auth() {
       if (result.error) {
         toast({
           title: 'Google sign-in failed',
+          description: result.error.message ?? 'Please try again.',
+          variant: 'destructive',
+        });
+        setIsLoading(false);
+        return;
+      }
+      if (result.redirected) return;
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'An unexpected error occurred. Please try again.',
+        variant: 'destructive',
+      });
+      setIsLoading(false);
+    }
+  };
+
+  const handleLovableSignIn = async () => {
+    setIsLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth('lovable', {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast({
+          title: 'Lovable sign-in failed',
           description: result.error.message ?? 'Please try again.',
           variant: 'destructive',
         });
@@ -204,8 +231,11 @@ export default function Auth() {
   return (
     <>
       <SEO 
-        title="Sign In | AI Tools ML"
-        description="Sign in to access premium AI tool insights, analytics, and exclusive content."
+        title="Sign In | ToolsML"
+        description="Sign in to access your ToolsML account, vendor dashboard, and saved preferences."
+        url="/auth"
+        noindex
+        nofollow
       />
       
       <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
@@ -234,6 +264,17 @@ export default function Auth() {
                   <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.4-1.6 4-5.5 4-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.6 14.6 2.6 12 2.6 6.8 2.6 2.6 6.8 2.6 12s4.2 9.4 9.4 9.4c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z" />
                 </svg>
                 Continue with Google
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={handleLovableSignIn}
+                disabled={isLoading}
+              >
+                <LovableMark className="mr-2 h-4 w-4" />
+                Continue with Lovable
               </Button>
 
               <div className="relative">

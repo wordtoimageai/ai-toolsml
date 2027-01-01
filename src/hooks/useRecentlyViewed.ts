@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Tool } from '@/data/tools';
 
 const RECENTLY_VIEWED_KEY = 'ai-tools-recently-viewed';
@@ -19,7 +19,7 @@ export const useRecentlyViewed = () => {
     }
   }, []);
 
-  const addToRecentlyViewed = (tool: Tool) => {
+  const addToRecentlyViewed = useCallback((tool: Tool) => {
     setRecentlyViewed(prev => {
       // Remove if already exists
       const filtered = prev.filter(item => item.id !== tool.id);
@@ -27,16 +27,20 @@ export const useRecentlyViewed = () => {
       const updated = [tool, ...filtered].slice(0, MAX_RECENT_ITEMS);
       
       // Store in localStorage
-      localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(updated));
+      try {
+        localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(updated));
+      } catch {
+        // Ignore storage quota errors
+      }
       
       return updated;
     });
-  };
+  }, []);
 
-  const clearRecentlyViewed = () => {
+  const clearRecentlyViewed = useCallback(() => {
     setRecentlyViewed([]);
     localStorage.removeItem(RECENTLY_VIEWED_KEY);
-  };
+  }, []);
 
   return {
     recentlyViewed,

@@ -15,7 +15,6 @@ import Footer from "@/components/Footer";
 import AdvancedSEO from "@/components/AdvancedSEO";
 import OrganizationSchema from "@/components/OrganizationSchema";
 import ItemListSchema from "@/components/ItemListSchema";
-import SitemapGenerator from "@/components/SitemapGenerator";
 import PerformanceOptimizer from "@/components/PerformanceOptimizer";
 import { CategoryLinks, PopularTags, QuickNavigation, ToolsByCategoryPreview, AllToolsLinksSection } from "@/components/InternalLinks";
 import HowItWorks from "@/components/HowItWorks";
@@ -79,7 +78,6 @@ const Index = () => {
         listDescription="Best AI tools based on user ratings and reviews"
         maxItems={10}
       />
-      <SitemapGenerator />
       <Header />
       <main>
         <Hero />

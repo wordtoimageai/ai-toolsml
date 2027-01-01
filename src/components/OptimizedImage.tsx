@@ -36,19 +36,6 @@ export const OptimizedImage = ({
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  // Generate responsive image URLs (simulated - would be handled by CDN in production)
-  const generateSrcSet = (originalSrc: string) => {
-    const baseUrl = originalSrc.split('.').slice(0, -1).join('.');
-    const extension = originalSrc.split('.').pop();
-    
-    return [
-      `${baseUrl}-400.${extension} 400w`,
-      `${baseUrl}-800.${extension} 800w`,
-      `${baseUrl}-1200.${extension} 1200w`,
-      `${baseUrl}-1600.${extension} 1600w`
-    ].join(', ');
-  };
-
   const handleLoad = () => {
     setIsLoaded(true);
     onLoad?.();
@@ -82,7 +69,6 @@ export const OptimizedImage = ({
         )}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
-        srcSet={!hasError ? generateSrcSet(src) : undefined}
         sizes={sizes || '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'}
         onLoad={handleLoad}
         onError={handleError}
@@ -167,13 +153,13 @@ interface ToolScreenshotProps {
   className?: string;
 }
 
-export const ToolScreenshot = ({ toolId, toolName, className }: ToolScreenshotProps) => {
+export const ToolScreenshot = ({ toolId: _toolId, toolName, className }: ToolScreenshotProps) => {
   return (
     <OptimizedImage
-      src={`/tool-screenshots/${toolId}.jpg`}
-      alt={`${toolName} interface screenshot`}
-      width={800}
-      height={600}
+      src="/og-image.jpg"
+      alt={`${toolName} preview`}
+      width={1200}
+      height={630}
       className={className}
       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 60vw, 40vw"
       quality={80}

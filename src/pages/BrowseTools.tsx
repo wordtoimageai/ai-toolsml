@@ -5,7 +5,6 @@ import Footer from "@/components/Footer";
 import AdvancedSEO from "@/components/AdvancedSEO";
 import ToolCard from "@/components/ToolCard";
 import Pagination from "@/components/Pagination";
-import { ToolsGridSkeleton } from "@/components/LoadingStates";
 import ItemListSchema from "@/components/ItemListSchema";
 import Breadcrumb from "@/components/Breadcrumb";
 import { PopularTags, FeaturedToolsLinks, CategoryLinks, ContextualCTA } from "@/components/InternalLinks";
@@ -38,9 +37,9 @@ const categories = [
 ];
 
 const sortOptions = [
-  { label: "Best Match", value: "rating" },
+  { label: "Highest Rated", value: "rating" },
   { label: "Most Popular", value: "popularity" },
-  { label: "Newest First", value: "name" },
+  { label: "Alphabetical (A-Z)", value: "name" },
   { label: "Category", value: "category" },
   { label: "Pricing", value: "pricing" },
 ];
@@ -54,7 +53,6 @@ const pricingFilters = [
 ];
 
 const BrowseTools = () => {
-  const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const { search, category, sort, page, updateSearch, updateCategory, updateSort, updatePage, clearFilters } = useUrlState();
   const { trackEvent } = usePrivacyAnalytics();
@@ -62,9 +60,8 @@ const BrowseTools = () => {
   const [pricingFilter, setPricingFilter] = useState("all");
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 300);
-    return () => clearTimeout(timer);
-  }, []);
+    setLocalSearch(search);
+  }, [search]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -73,7 +70,7 @@ const BrowseTools = () => {
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [localSearch]);
+  }, [localSearch, search, updateSearch]);
 
   const allTools = getAllTools();
 
@@ -104,10 +101,10 @@ const BrowseTools = () => {
         tools = [...tools].sort((a, b) => a.category.localeCompare(b.category));
         break;
       case "pricing":
-        const pricingOrder = { free: 0, freemium: 1, paid: 2 };
+        const pricingOrder: Record<string, number> = { free: 0, freemium: 1, subscription: 2, paid: 3 };
         tools = [...tools].sort((a, b) => 
-          (pricingOrder[a.pricing.toLowerCase() as keyof typeof pricingOrder] || 2) - 
-          (pricingOrder[b.pricing.toLowerCase() as keyof typeof pricingOrder] || 2)
+          (pricingOrder[a.pricing.toLowerCase()] ?? 99) - 
+          (pricingOrder[b.pricing.toLowerCase()] ?? 99)
         );
         break;
       case "name":
@@ -133,7 +130,6 @@ const BrowseTools = () => {
   const activeFiltersCount = [search, category, pricingFilter !== "all"].filter(Boolean).length;
 
   const breadcrumbItems = [
-    { label: "Home", href: "/" },
     { label: "Browse All Tools" }
   ];
 
@@ -143,19 +139,9 @@ const BrowseTools = () => {
   
   const seoDescription = category
     ? `Explore our complete collection of ${category} AI tools. Filter by pricing, features, and more. Find the perfect AI tool for your needs.`
-    : `Explore ${allTools.length}+ AI tools in our complete directory. Filter by category, pricing, and features. Find the perfect AI tool for your needs.`;
+    : `Explore ${allTools.length} curated AI tools in our complete directory. Filter by category, pricing, and features. Find the perfect AI tool for your needs.`;
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="pt-20">
-          <ToolsGridSkeleton />
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+  const hasQueryFilters = Boolean(search || category || pricingFilter !== "all" || page > 1);
 
   return (
     <div className="min-h-screen bg-background">
@@ -165,6 +151,7 @@ const BrowseTools = () => {
         keywords="AI tools directory, browse AI tools, AI software, machine learning tools, artificial intelligence applications"
         url="/browse"
         pageType="homepage"
+        noindex={hasQueryFilters}
       />
       <ItemListSchema 
         items={paginatedTools}

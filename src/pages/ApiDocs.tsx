@@ -4,22 +4,18 @@ import AdvancedSEO from '@/components/AdvancedSEO';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Code, Key, Book, Zap } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 
 const ApiDocs = () => {
   return (
     <div className="min-h-screen">
       <AdvancedSEO 
         title="API Documentation - ToolsML | Developer Integration"
-        description="Integrate ToolsML data into your applications with our comprehensive API documentation. Access 1000+ AI tools programmatically."
+        description="Integrate ToolsML data into your applications with our comprehensive API documentation. Access curated AI tools programmatically."
         keywords="ToolsML API, AI tools API, developer documentation, API integration"
         url="/api-docs"
         pageType="homepage"
       />
-      {/* LCP Optimization: Preload critical resources */}
-      <Helmet>
-        <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&display=swap" />
-      </Helmet>
       <Header />
       
       <main className="pt-20">
@@ -110,11 +106,11 @@ const ApiDocs = () => {
                   </div>
 
                   <div className="flex gap-4">
-                    <Button className="btn-gradient">
-                      Get API Key
+                    <Button asChild className="btn-gradient">
+                      <Link to="/contact">Request API Key</Link>
                     </Button>
-                    <Button variant="outline">
-                      View Pricing
+                    <Button asChild variant="outline">
+                      <Link to="/advertise">View Plans</Link>
                     </Button>
                   </div>
                 </div>
@@ -298,16 +294,16 @@ tools = response.json()['tools']`}
                     <div className="border border-border rounded-lg p-6">
                       <h3 className="text-lg font-semibold text-foreground mb-2">JavaScript SDK</h3>
                       <p className="text-muted-foreground mb-4">Official JavaScript/TypeScript SDK for web and Node.js applications.</p>
-                      <Button variant="outline" className="w-full">
-                        View on npm
+                      <Button asChild variant="outline" className="w-full">
+                        <Link to="/contact">Request Early Access</Link>
                       </Button>
                     </div>
                     
                     <div className="border border-border rounded-lg p-6">
                       <h3 className="text-lg font-semibold text-foreground mb-2">Python SDK</h3>
                       <p className="text-muted-foreground mb-4">Official Python SDK with full API coverage and type hints.</p>
-                      <Button variant="outline" className="w-full">
-                        View on PyPI
+                      <Button asChild variant="outline" className="w-full">
+                        <Link to="/contact">Request Early Access</Link>
                       </Button>
                     </div>
                   </div>
@@ -315,11 +311,11 @@ tools = response.json()['tools']`}
                   <div className="mt-8 text-center">
                     <h3 className="text-lg font-semibold text-foreground mb-4">Need help getting started?</h3>
                     <div className="flex gap-4 justify-center">
-                      <Button className="btn-gradient">
-                        Get API Key
+                      <Button asChild className="btn-gradient">
+                        <Link to="/contact">Request API Key</Link>
                       </Button>
-                      <Button variant="outline">
-                        Contact Support
+                      <Button asChild variant="outline">
+                        <Link to="/contact">Contact Support</Link>
                       </Button>
                     </div>
                   </div>

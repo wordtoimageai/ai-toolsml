@@ -16,7 +16,7 @@ const RecentlyViewed = () => {
       title: "Visiting Tool",
       description: `Redirecting to ${toolName}...`,
     });
-    window.open(website, '_blank');
+    window.open(website, '_blank', 'noopener,noreferrer');
   };
 
   if (recentlyViewed.length === 0) {

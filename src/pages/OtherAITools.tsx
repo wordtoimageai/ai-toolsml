@@ -36,23 +36,16 @@ const OtherAITools = () => {
   const handleVisit = (id: string, name: string, url: string) => {
     trackToolVisit(id, name, url);
     toast({ title: "Visiting Tool", description: `Redirecting to ${name}...` });
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `Other AI Tools ${year} — Hidden Gems Beyond ChatGPT`,
-    description: `Discover ${nicheTools.length}+ lesser-known AI tools for automation, data analysis, sales, social media, SEO, audio, and research.`,
+    description: `Discover ${nicheTools.length} lesser-known AI tools for automation, data analysis, sales, social media, SEO, audio, and research.`,
     url: "https://toolsml.com/other-ai-tools",
     isPartOf: { "@id": "https://toolsml.com/#website" },
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://toolsml.com" },
-        { "@type": "ListItem", position: 2, name: "Other AI Tools", item: "https://toolsml.com/other-ai-tools" },
-      ],
-    },
   };
 
   const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -63,8 +56,9 @@ const OtherAITools = () => {
 
       <SEOHelmet
         title={`Other AI Tools ${year} — Hidden Gems Beyond ChatGPT & Midjourney`}
-        description={`Discover ${nicheTools.length}+ lesser-known AI tools for automation, data analysis, sales, social media, SEO, audio, and research. Curated reviews with pricing and ratings.`}
+        description={`Discover ${nicheTools.length} lesser-known AI tools for automation, data analysis, sales, social media, SEO, audio, and research. Curated reviews with pricing and ratings.`}
         keywords="other ai tools, ai tools list, alternative ai tools, niche ai tools, ai automation tools, ai data tools, ai sales tools"
+        image="/og-image.jpg"
         url="https://toolsml.com/other-ai-tools"
         structuredData={structuredData}
       />
@@ -72,14 +66,13 @@ const OtherAITools = () => {
       <ItemListSchema
         items={nicheTools}
         listName={`Other AI Tools ${year}`}
-        listDescription={`Curated collection of ${nicheTools.length}+ niche AI tools beyond the mainstream options.`}
+        listDescription={`Curated collection of ${nicheTools.length} niche AI tools beyond the mainstream options.`}
         maxItems={20}
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pt-24">
         <Breadcrumb
           items={[
-            { label: "Home", href: "/" },
             { label: "Other AI Tools" },
           ]}
         />
@@ -157,7 +150,7 @@ const OtherAITools = () => {
               <span className="font-semibold text-foreground">Browse All Tools</span>
             </Link>
             <Link
-              to="/comparison"
+              to="/compare"
               className="block p-4 rounded-xl border border-border bg-card hover:bg-accent transition-colors text-center"
             >
               <span className="font-semibold text-foreground">Compare AI Tools</span>

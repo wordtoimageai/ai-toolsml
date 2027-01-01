@@ -6,6 +6,7 @@ import { Tool } from "@/data/tools";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useCompare } from "@/hooks/useCompare";
 import { useToast } from "@/hooks/use-toast";
+import { slugifyTag } from "@/lib/utils";
 
 interface ToolCardProps {
   tool: Tool;
@@ -49,8 +50,8 @@ const ToolCard = ({ tool, onVisit }: ToolCardProps) => {
 
   return (
     <article className="tool-card animate-fade-in group relative p-4 sm:p-6" role="article" aria-labelledby={`tool-title-${tool.id}`}>
-      {/* Actions in top right - always visible on mobile, hover on desktop */}
-      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex gap-1 sm:gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" role="group" aria-label="Tool actions">
+      {/* Actions in top right - always visible on mobile, hover/focus on desktop */}
+      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex gap-1 sm:gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity" role="group" aria-label="Tool actions">
         <Button
           size="sm"
           variant="ghost"
@@ -84,17 +85,14 @@ const ToolCard = ({ tool, onVisit }: ToolCardProps) => {
       
       <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-6">
         {tool.tags.slice(0, 3).map((tag, index) => (
-          <Badge 
-            key={index} 
-            variant="secondary" 
-            className="text-xs px-2 py-1 cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
-            onClick={(e) => {
-              e.preventDefault();
-              window.location.href = `/tag/${encodeURIComponent(tag)}`;
-            }}
-          >
-            {tag}
-          </Badge>
+          <Link key={index} to={`/tag/${slugifyTag(tag)}`}>
+            <Badge 
+              variant="secondary" 
+              className="text-xs px-2 py-1 cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+            >
+              {tag}
+            </Badge>
+          </Link>
         ))}
         {tool.tags.length > 3 && (
           <Badge variant="outline" className="text-xs px-2 py-1">

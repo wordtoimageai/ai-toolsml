@@ -7,9 +7,13 @@ import {
   Megaphone, 
   Search, 
   Zap, 
-  GraduationCap,
+  Music,
   ArrowRight
 } from "lucide-react";
+import { tools } from "@/data/tools";
+
+const countByCategory = (id: string) =>
+  `${tools.filter(t => t.category.toLowerCase() === id).length} tools`;
 
 const categories = [
   {
@@ -17,7 +21,7 @@ const categories = [
     label: "Writing & Content",
     icon: Pen,
     description: "AI writers, editors, and content creators",
-    count: "45+",
+    count: countByCategory("writing"),
     color: "from-violet-500 to-purple-600"
   },
   {
@@ -25,7 +29,7 @@ const categories = [
     label: "Design & Creative",
     icon: Palette,
     description: "Image generators, editors, and design tools",
-    count: "38+",
+    count: countByCategory("design"),
     color: "from-pink-500 to-rose-600"
   },
   {
@@ -33,7 +37,7 @@ const categories = [
     label: "Development",
     icon: Code,
     description: "Development assistants and automation",
-    count: "52+",
+    count: countByCategory("coding"),
     color: "from-cyan-500 to-blue-600"
   },
   {
@@ -41,7 +45,7 @@ const categories = [
     label: "Marketing",
     icon: Megaphone,
     description: "Campaign tools and analytics platforms",
-    count: "31+",
+    count: countByCategory("marketing"),
     color: "from-orange-500 to-amber-600"
   },
   {
@@ -49,7 +53,7 @@ const categories = [
     label: "Productivity",
     icon: Zap,
     description: "Workflow automation and optimization",
-    count: "41+",
+    count: countByCategory("productivity"),
     color: "from-emerald-500 to-teal-600"
   },
   {
@@ -57,7 +61,7 @@ const categories = [
     label: "Video & Media",
     icon: Video,
     description: "Video creation, editing, and enhancement",
-    count: "29+",
+    count: countByCategory("video"),
     color: "from-red-500 to-pink-600"
   },
   {
@@ -65,22 +69,22 @@ const categories = [
     label: "Research & Analytics",
     icon: Search,
     description: "Data analysis and information discovery",
-    count: "24+",
+    count: countByCategory("research"),
     color: "from-indigo-500 to-violet-600"
   },
   {
     id: "audio",
-    label: "Education & Learning",
-    icon: GraduationCap,
-    description: "Learning platforms and educational tools",
-    count: "18+",
+    label: "Audio & Voice",
+    icon: Music,
+    description: "Voice synthesis, music, and audio tools",
+    count: countByCategory("audio"),
     color: "from-sky-500 to-cyan-600"
   }
 ];
 
 const CategoriesGrid = () => {
   return (
-    <section className="py-20 bg-muted/30">
+    <section id="categories" className="py-20 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-14">
           <span className="inline-block text-sm font-medium text-primary mb-3">

@@ -10,8 +10,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
 import { usePrivacyAnalytics } from "@/hooks/usePrivacyAnalytics";
 import AdvancedSEO from "@/components/AdvancedSEO";
+import SEOHelmet from "@/components/SEOHelmet";
 import ProductSchema from "@/components/ProductSchema";
 import PerformanceOptimizer from "@/components/PerformanceOptimizer";
+import { slugifyTag } from "@/lib/utils";
 import { RelatedTools, ContextualCTA, CategoryLinks, PopularTags } from "@/components/InternalLinks";
 import { AlternativeTools, TrendingTools, ToolCrossLinks } from "@/components/EnhancedInternalLinks";
 import Header from "@/components/Header";
@@ -41,16 +43,24 @@ const ToolDetail = () => {
 
   if (!tool) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-foreground mb-4">Tool Not Found</h1>
-          <p className="text-muted-foreground mb-8">The tool you're looking for doesn't exist.</p>
-          <Button onClick={() => navigate('/')}>
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Home
-          </Button>
+      <>
+        <SEOHelmet
+          title="Tool Not Found"
+          description="The AI tool you're looking for could not be found."
+          noindex
+          nofollow
+        />
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold text-foreground mb-4">Tool Not Found</h1>
+            <p className="text-muted-foreground mb-8">The tool you're looking for doesn't exist.</p>
+            <Button onClick={() => navigate('/')}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Home
+            </Button>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -62,7 +72,7 @@ const ToolDetail = () => {
       title: "Redirecting",
       description: `Opening ${tool.title} in a new tab...`,
     });
-    window.open(tool.website, '_blank');
+    window.open(tool.website, '_blank', 'noopener,noreferrer');
   };
 
 
@@ -83,10 +93,6 @@ const ToolDetail = () => {
       <ProductSchema tool={tool} />
       <PerformanceOptimizer
         preconnect={[tool.website]}
-        criticalImages={['/og-image.jpg']}
-        prefetch={[
-          { href: `/category/${tool.category}`, as: 'document' }
-        ]}
       />
       <Helmet>
         <script type="application/ld+json">
@@ -135,17 +141,14 @@ const ToolDetail = () => {
               
               <div className="flex flex-wrap gap-2 mb-6">
                 {tool.tags.map(tag => (
-                  <Badge 
-                    key={tag} 
-                    variant="secondary" 
-                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      window.location.href = `/tag/${encodeURIComponent(tag)}`;
-                    }}
-                  >
-                    {tag}
-                  </Badge>
+                  <Link key={tag} to={`/tag/${slugifyTag(tag)}`}>
+                    <Badge 
+                      variant="secondary" 
+                      className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                    >
+                      {tag}
+                    </Badge>
+                  </Link>
                 ))}
               </div>
               
@@ -257,11 +260,11 @@ const ToolDetail = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <h4 className="font-semibold text-foreground">Pricing Model</h4>
+                  <h3 className="font-semibold text-foreground">Pricing Model</h3>
                   <p className="text-muted-foreground">{tool.pricing}</p>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-foreground">Category</h4>
+                  <h3 className="font-semibold text-foreground">Category</h3>
                   <Link 
                     to={`/category/${tool.category}`}
                     className="text-primary hover:underline capitalize"
@@ -270,18 +273,18 @@ const ToolDetail = () => {
                   </Link>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-foreground">Company</h4>
+                  <h3 className="font-semibold text-foreground">Company</h3>
                   <p className="text-muted-foreground">{tool.company}</p>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-foreground">Founded</h4>
+                  <h3 className="font-semibold text-foreground">Founded</h3>
                   <p className="text-muted-foreground">{tool.founded}</p>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-foreground">Tags</h4>
+                  <h3 className="font-semibold text-foreground">Tags</h3>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {tool.tags.slice(0, 4).map(tag => (
-                      <Link key={tag} to={`/tag/${encodeURIComponent(tag)}`}>
+                      <Link key={tag} to={`/tag/${slugifyTag(tag)}`}>
                         <Badge variant="outline" className="text-xs hover:bg-primary hover:text-primary-foreground transition-colors">
                           {tag}
                         </Badge>

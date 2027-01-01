@@ -18,26 +18,34 @@ interface SEOProps {
   toolName?: string;
   category?: string;
   tags?: string[];
+  noindex?: boolean;
+  nofollow?: boolean;
 }
 
 const SEO = ({ 
   title,
   description,
   keywords,
-  image = "/og-image.png",
-  url = "https://toolsml.com",
+  image = "/og-image.jpg",
+  url = "/",
   type = "website",
   jsonLd,
   toolName,
   category,
-  tags
+  tags,
+  noindex = false,
+  nofollow = false
 }: SEOProps) => {
   // Generate optimized SEO data
   const seoTitle = title || generateSEOTitle(toolName, category);
   const seoDescription = description || generateMetaDescription(toolName, category);
   const seoKeywords = keywords || generateKeywords(toolName, category, tags);
   const canonicalUrl = generateCanonicalUrl(url);
+  const fullImageUrl = image.startsWith('http') ? image : `https://toolsml.com${image.startsWith('/') ? image : `/${image}`}`;
   const optimizedDescription = optimizeMetaDescription(seoDescription);
+  const robotsContent = noindex
+    ? (nofollow ? 'noindex, nofollow' : 'noindex, follow')
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
   
   const fullTitle = seoTitle.includes('ToolsML') ? seoTitle : `${seoTitle} | ToolsML`;
 
@@ -59,7 +67,7 @@ const SEO = ({
             "@type": "SearchAction",
             "target": {
               "@type": "EntryPoint",
-              "urlTemplate": "https://toolsml.com/search?q={search_term_string}"
+              "urlTemplate": "https://toolsml.com/browse?q={search_term_string}"
             },
             "query-input": "required name=search_term_string"
           }
@@ -89,8 +97,8 @@ const SEO = ({
       },
       {
         "@type": "CollectionPage",
-        "@id": url + "#webpage",
-        "url": url,
+        "@id": `${canonicalUrl}#webpage`,
+        "url": canonicalUrl,
         "name": fullTitle,
         "isPartOf": {
           "@id": "https://toolsml.com/#website"
@@ -98,9 +106,9 @@ const SEO = ({
         "about": {
           "@id": "https://toolsml.com/#organization"
         },
-        "description": description,
+        "description": optimizedDescription,
         "breadcrumb": {
-          "@id": url + "#breadcrumb"
+          "@id": `${canonicalUrl}#breadcrumb`
         },
         "inLanguage": "en-US"
       }
@@ -114,17 +122,13 @@ const SEO = ({
       <title>{fullTitle}</title>
       <meta name="description" content={optimizedDescription} />
       <meta name="keywords" content={seoKeywords} />
-      <link rel="canonical" href={canonicalUrl} />
-      
-      {/* Preconnect to external domains */}
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      {!noindex && <link rel="canonical" href={canonicalUrl} />}
       
       {/* Open Graph */}
       <meta property="og:type" content={type} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={optimizedDescription} />
-      <meta property="og:image" content={image} />
+      <meta property="og:image" content={fullImageUrl} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content={`${fullTitle} - AI Tools Comparison`} />
@@ -136,13 +140,13 @@ const SEO = ({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={optimizedDescription} />
-      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image" content={fullImageUrl} />
       <meta name="twitter:image:alt" content={`${fullTitle} - AI Tools Comparison`} />
       <meta name="twitter:site" content="@toolsml" />
       <meta name="twitter:creator" content="@toolsml" />
       
       {/* Additional SEO */}
-      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+      <meta name="robots" content={robotsContent} />
       <meta name="author" content="ToolsML Editorial Team" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <meta name="theme-color" content="#667eea" />

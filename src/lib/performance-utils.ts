@@ -9,24 +9,9 @@ let clsEntries: PerformanceEntry[] = [];
 
 /**
  * Preload critical resources for faster LCP
- * Note: Fonts are already loaded in index.html, so we only handle dynamic resources here
+ * Note: Fonts and analytics preconnects are handled in index.html
  */
-export const preloadCriticalResources = () => {
-  // DNS prefetch for external resources that aren't already in index.html
-  const dnsPrefetchDomains = [
-    'https://www.google-analytics.com'
-  ];
-  
-  dnsPrefetchDomains.forEach(domain => {
-    // Check if already added
-    if (!document.querySelector(`link[rel="dns-prefetch"][href="${domain}"]`)) {
-      const link = document.createElement('link');
-      link.rel = 'dns-prefetch';
-      link.href = domain;
-      document.head.appendChild(link);
-    }
-  });
-};
+export const preloadCriticalResources = () => {};
 
 /**
  * Lazy load images with Intersection Observer for better LCP
@@ -205,124 +190,19 @@ const reportWebVital = (name: string, value: number) => {
 };
 
 /**
- * Optimize bundle loading with modulepreload
+ * Bundle preloading is handled by Vite's build-time modulepreload tags.
  */
-export const optimizeBundleLoading = () => {
-  // Preload critical route chunks
-  const criticalChunks = [
-    '/src/pages/Index.tsx',
-    '/src/pages/ToolDetail.tsx',
-    '/src/components/Header.tsx',
-    '/src/components/Footer.tsx',
-    '/src/components/ToolCard.tsx'
-  ];
-
-  criticalChunks.forEach(chunk => {
-    const link = document.createElement('link');
-    link.rel = 'modulepreload';
-    link.href = chunk;
-    document.head.appendChild(link);
-  });
-};
+export const optimizeBundleLoading = () => {};
 
 /**
- * Setup service worker for caching
+ * Service worker registration is handled once in index.html.
  */
-export const setupServiceWorker = async () => {
-  if (!('serviceWorker' in navigator)) return;
-
-  try {
-    const registration = await navigator.serviceWorker.register('/sw.js', {
-      scope: '/'
-    });
-    
-    // Handle updates
-    registration.addEventListener('updatefound', () => {
-      const newWorker = registration.installing;
-      if (newWorker) {
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            // New content available
-            console.log('New content available, refresh to update');
-          }
-        });
-      }
-    });
-  } catch (error) {
-    console.error('Service worker registration failed:', error);
-  }
-};
+export const setupServiceWorker = async () => {};
 
 /**
- * Critical CSS injection for above-the-fold content
+ * Critical CSS is inlined directly in index.html.
  */
-export const injectCriticalCSS = () => {
-  const criticalCSS = `
-    /* Critical above-the-fold styles for faster FCP */
-    :root {
-      --font-display: swap;
-    }
-    
-    /* Prevent FOUT (Flash of Unstyled Text) */
-    .fonts-loading body {
-      visibility: hidden;
-    }
-    .fonts-loaded body {
-      visibility: visible;
-    }
-    
-    /* Hero section placeholder to prevent CLS */
-    .hero-section { 
-      min-height: 60vh;
-      contain: layout style paint;
-    }
-    
-    /* Navigation glass effect */
-    .nav-glass {
-      background-color: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    
-    /* Loading skeleton animation */
-    .loading-skeleton {
-      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-      background-size: 200% 100%;
-      animation: skeleton-loading 1.5s infinite ease-in-out;
-    }
-    
-    @keyframes skeleton-loading {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-    
-    /* Lazy loaded images */
-    img.lazy {
-      opacity: 0;
-      transition: opacity 0.3s ease-in;
-    }
-    img.loaded {
-      opacity: 1;
-    }
-    
-    /* Content visibility for offscreen content */
-    .content-visibility-auto {
-      content-visibility: auto;
-      contain-intrinsic-size: 0 500px;
-    }
-  `;
-
-  const style = document.createElement('style');
-  style.id = 'critical-css';
-  style.textContent = criticalCSS;
-  
-  // Insert at the beginning of head for highest priority
-  if (document.head.firstChild) {
-    document.head.insertBefore(style, document.head.firstChild);
-  } else {
-    document.head.appendChild(style);
-  }
-};
+export const injectCriticalCSS = () => {};
 
 /**
  * Optimize images for different screen sizes
@@ -364,32 +244,26 @@ export const deferNonCriticalResources = () => {
  * Initialize all performance optimizations
  */
 export const initPerformanceOptimizations = () => {
-  // Run immediately for fastest impact
-  injectCriticalCSS();
-  preloadCriticalResources();
-  
-  // Run when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      setupLazyLoading();
-      preventLayoutShift();
-      optimizeBundleLoading();
-      setupResponsiveImages();
-      deferNonCriticalResources();
-    });
-  } else {
+  const onDomReady = () => {
     setupLazyLoading();
     preventLayoutShift();
-    optimizeBundleLoading();
     setupResponsiveImages();
     deferNonCriticalResources();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onDomReady);
+  } else {
+    onDomReady();
   }
-  
-  // Run when page is fully loaded
-  window.addEventListener('load', () => {
+
+  if (document.readyState === 'complete') {
     measureCoreWebVitals();
-    setupServiceWorker();
-  });
+  } else {
+    window.addEventListener('load', () => {
+      measureCoreWebVitals();
+    });
+  }
 };
 
 /**
