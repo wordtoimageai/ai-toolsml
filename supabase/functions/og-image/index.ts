@@ -132,12 +132,12 @@ function generateSVG(type: 'tool' | 'category' | 'home', id?: string): string {
   </defs>
   <rect width="${width}" height="${height}" fill="url(#bg)"/>
   <rect x="60" y="60" width="500" height="510" rx="24" fill="rgba(255,255,255,0.05)"/>
-  <text x="110" y="180" font-family="Arial, sans-serif" font-size="120">${escapeXml(tool.icon)}</text>
+  <text x="110" y="180" font-family="Arial, sans-serif" font-size="120" fill="white">${escapeXml(tool.icon)}</text>
   <text x="600" y="200" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="white">${escapeXml(tool.title)}</text>
   <text x="600" y="280" font-family="Arial, sans-serif" font-size="28" fill="url(#accent)">${escapeXml(tool.category)} AI Tool</text>
   <text x="600" y="360" font-family="Arial, sans-serif" font-size="26" fill="rgba(255,255,255,0.8)" textLength="520" lengthAdjust="spacingAndGlyphs">${escapeXml(tool.description)}</text>
   <rect x="600" y="420" width="140" height="50" rx="25" fill="url(#accent)"/>
-  <text x="670" y="455" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">★ ${escapeXml(tool.rating)}</text>
+  <text x="670" y="455" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">⭐ ${escapeXml(tool.rating)}</text>
   <text x="60" y="590" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="white">ToolsML</text>
   <text x="240" y="590" font-family="Arial, sans-serif" font-size="24" fill="rgba(255,255,255,0.6)">toolsml.com</text>
 </svg>`;
@@ -158,7 +158,7 @@ function generateSVG(type: 'tool' | 'category' | 'home', id?: string): string {
   </defs>
   <rect width="${width}" height="${height}" fill="url(#bg)"/>
   <circle cx="200" cy="315" r="120" fill="${escapeXml(cat.color)}22" stroke="${escapeXml(cat.color)}" stroke-width="3"/>
-  <text x="200" y="350" font-family="Arial, sans-serif" font-size="100" text-anchor="middle">${escapeXml(cat.icon)}</text>
+  <text x="200" y="350" font-family="Arial, sans-serif" font-size="100" fill="white" text-anchor="middle">${escapeXml(cat.icon)}</text>
   <text x="400" y="260" font-family="Arial, sans-serif" font-size="56" font-weight="bold" fill="white">Best ${escapeXml(cat.title)} AI Tools</text>
   <text x="400" y="330" font-family="Arial, sans-serif" font-size="32" fill="url(#accent)">2026 Complete Guide</text>
   <text x="400" y="400" font-family="Arial, sans-serif" font-size="24" fill="rgba(255,255,255,0.7)">${escapeXml(cat.description)}</text>
@@ -201,6 +201,7 @@ async function svgToPng(svg: string): Promise<Uint8Array> {
   fontReady ??= Promise.all([
     fetchBytes('https://cdn.jsdelivr.net/gh/notofonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf'),
     fetchBytes('https://cdn.jsdelivr.net/gh/notofonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Bold.ttf'),
+    fetchBytes('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notoemoji/NotoEmoji%5Bwght%5D.ttf'),
   ]).catch(error => { fontReady = undefined; throw error; });
   const [, fontBuffers] = await Promise.all([wasmReady, fontReady]);
   const renderer = new Resvg(svg.replaceAll('Arial, sans-serif', 'Noto Sans'), {
